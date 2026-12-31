@@ -184,7 +184,7 @@
 
     <section class="stack tight">
       <div class="row between">
-        <span class="section-title title-line">{tr('Plan on the timetable')}<HelpTip text={tr('Suggested free slots before the due date never overlap a class or another planned task. Drag the task onto the Week grid to pick any other free cell.')} /></span>
+        <span class="section-title title-line">{tr('Plan on the timetable')}</span>
         {#if task.scheduledDate && task.scheduledStart && !task.done}
           <button class="btn xs ghost" onclick={() => app.unscheduleTask(taskId)}><Icon name="x" size={18} /> {tr('Unschedule')}</button>
         {/if}

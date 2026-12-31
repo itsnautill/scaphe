@@ -6,7 +6,6 @@
   import { t } from '$lib/i18n';
   import type { Motivation, TimerPreset } from '$lib/types';
   import Icon from './Icon.svelte';
-  import HelpTip from './HelpTip.svelte';
   import FlipClock from './FlipClock.svelte';
   import Modal from './Modal.svelte';
 
@@ -36,8 +35,19 @@
     return 'focus';
   });
   let activeLines = $derived(app.data.motivation[lineSet].filter((l) => l.enabled && l.text.trim()));
-  let lineIntervalMs = $derived(Math.max(1, Number(app.data.settings.motivationIntervalMinutes) || 3) * 60_000);
-  let currentLine = $derived(activeLines.length ? activeLines[Math.floor(app.now / lineIntervalMs) % activeLines.length] : null);
+  // One line cycle: 5 s fade in, 60 s visible, 5 s fade out, 5 s gap (75 s total).
+  let cycle = $state(0);
+  let currentLine = $derived(activeLines.length ? activeLines[cycle % activeLines.length] : null);
+  let showLine = $derived(timer.phase === 'focus' && timer.status === 'running');
+
+  $effect(() => {
+    if (!showLine) {
+      cycle = 0;
+      return;
+    }
+    const id = setInterval(() => (cycle += 1), 75_000);
+    return () => clearInterval(id);
+  });
 
   let nextClass = $derived(nextClassStartAfter(app.data, app.now));
   let endsAtMs = $derived(app.now + remaining * 1000);
@@ -130,17 +140,7 @@
           {/if}
         </div>
 
-        <div class="phase-line">{phaseTitle}{#if timer.phase === 'focus' && timer.round > 0 && timer.lastFinishedAt} · {tr('session finished')}{/if}</div>
-
         <FlipClock value={fmtClock(remaining)} label={tr('{m} minutes and {s} seconds remaining', { m: Math.floor(remaining / 60), s: remaining % 60 })} />
-
-        <div class="line-wrap">
-          {#if currentLine}
-            <p class="motivation-line"><span>{currentLine.text}</span></p>
-          {:else}
-            <p class="motivation-line empty-line">{tr('All lines for this set are turned off.')} <button class="link-btn" onclick={() => app.openModal('motivation')}>{tr('Turn some on')}</button></p>
-          {/if}
-        </div>
 
         <div class="round-dots" aria-label={tr('Round {a} of {b}', { a: Math.min(timer.round + 1, preset.longBreakEvery), b: preset.longBreakEvery })}>
           {#each Array.from({ length: preset.longBreakEvery }, (_, i) => i) as i (i)}
@@ -203,13 +203,15 @@
 
         <FlipClock value={fmtClock(remaining)} label={tr('{m} minutes and {s} seconds remaining', { m: Math.floor(remaining / 60), s: remaining % 60 })} />
 
-        <div class="line-wrap">
-          {#if currentLine}
-            <p class="motivation-line"><span>{currentLine.text}</span></p>
-          {:else}
-            <p class="motivation-line empty-line">{tr('All lines for this set are turned off.')} <button class="link-btn" onclick={() => app.openModal('motivation')}>{tr('Turn some on')}</button></p>
-          {/if}
-        </div>
+        {#if showLine}
+          <div class="line-wrap">
+            {#if currentLine}
+              <p class="motivation-line"><span>{currentLine.text}</span></p>
+            {:else}
+              <p class="motivation-line empty-line">{tr('All lines for this set are turned off.')} <button class="link-btn" onclick={() => app.openModal('motivation')}>{tr('Turn some on')}</button></p>
+            {/if}
+          </div>
+        {/if}
 
         <div class="round-dots" aria-hidden="true">
           {#each Array.from({ length: preset.longBreakEvery }, (_, i) => i) as i (i)}
@@ -263,7 +265,7 @@
     </div>
     <hr class="divider" />
     <div class="stack tight">
-      <span class="section-title title-line">{tr('New custom preset')}<HelpTip text={tr('New presets become active straight away when the timer is at rest. The 25/5 and 50/10 presets can be removed if you do not need them.')} /></span>
+      <span class="section-title title-line">{tr('New custom preset')}</span>
       <div class="field">
         <label for="fp-name">{tr('Name')}</label>
         <input id="fp-name" class="input sm" bind:value={newName} placeholder={tr('e.g. 15 / 3 reading')} maxlength="24" />
@@ -390,10 +392,6 @@
     color: var(--muted);
     white-space: nowrap;
   }
-  .phase-line {
-    font-size: 14px;
-    color: var(--muted);
-  }
   .line-wrap {
     min-height: 28px;
     display: flex;
@@ -406,10 +404,31 @@
     line-height: 1.5;
     color: var(--muted);
     font-weight: 400;
+    opacity: 0;
+    animation: motivation-cycle 75s linear infinite;
   }
   .motivation-line.empty-line {
     font-size: 14px;
     color: var(--muted);
+    opacity: 1;
+    animation: none;
+  }
+  @keyframes motivation-cycle {
+    0% { opacity: 0; }
+    6.6667% { opacity: 1; }
+    86.6667% { opacity: 1; }
+    93.3333% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  :global(html[data-reduce-motion="true"]) .motivation-line:not(.empty-line) {
+    opacity: 1;
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motivation-line:not(.empty-line) {
+      opacity: 1;
+      animation: none;
+    }
   }
   .link-btn {
     color: var(--text);

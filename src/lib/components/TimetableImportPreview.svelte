@@ -102,7 +102,6 @@
       <div class="section-head">
         <span class="heading-line">
           <h3 id="periods-heading">{tr('Periods and breaks')}</h3>
-          <HelpTip text={tr('Adjust labels or times before importing.')} />
         </span>
       </div>
       {#if periods.length}
@@ -126,7 +125,6 @@
       <div class="section-head">
         <span class="heading-line">
           <h3 id="subjects-heading">{tr('Subjects')}</h3>
-          <HelpTip text={tr('Names and rooms are editable.')} />
         </span>
       </div>
       {#if subjects.length}
@@ -149,7 +147,6 @@
       <div class="section-head">
         <span class="heading-line">
           <h3 id="lessons-heading">{tr('Lessons')}</h3>
-          <HelpTip text={tr('Change the subject or remove a lesson before importing.')} />
         </span>
       </div>
       {#if cells.length}

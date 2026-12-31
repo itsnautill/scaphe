@@ -367,7 +367,6 @@
       <header class="settings-page-head">
         <div class="page-title-line">
           <h2>{tr(currentSettingsPage.label)}</h2>
-          <HelpTip text={tr(currentSettingsPage.description)} label={tr('About {name}', { name: tr(currentSettingsPage.label) })} />
         </div>
       </header>
 
@@ -379,7 +378,6 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Terms')}</h3>
-                <HelpTip text={tr('Each term has its own timetable. A/B weeks alternate from the start.')} />
               </div>
             </div>
             <button class="btn sm soft" onclick={openNewTerm}><Icon name="plus" size={18} /> {tr('New term')}</button>
@@ -444,7 +442,6 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Bell schedules and periods')}</h3>
-                <HelpTip text={tr('A schedule is a list of periods with start and end times.')} />
               </div>
             </div>
             <button class="btn sm soft" onclick={addSchedule}><Icon name="plus" size={18} /> {tr('New schedule')}</button>
@@ -498,7 +495,6 @@
             <div class="editor-panel">
               <div class="heading-line">
                 <span class="editor-title">{tr('Generate a day of periods')}</span>
-                <HelpTip text={tr('This replaces the periods in “{name}”. You can undo with Ctrl+Z.', { name: sched.name })} />
               </div>
               <div class="gen-grid">
                 <div class="field"><label for="gen-start">{tr('First start')}</label><input id="gen-start" class="input sm" type="time" bind:value={genStart} /></div>
@@ -522,7 +518,6 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Which schedule runs each day')}</h3>
-                <HelpTip text={tr('Pick a schedule for each weekday, or add one date override.')} />
               </div>
             </div>
           </div>
@@ -584,7 +579,6 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Your subjects')}</h3>
-                <HelpTip text={tr('Names, colour, teacher, room and notes apply to every class.')} />
               </div>
             </div>
             <button class="btn sm soft" onclick={openNewSubject}><Icon name="plus" size={18} /> {tr('Add subject')}</button>
@@ -620,7 +614,6 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Days off and holidays')}</h3>
-                <HelpTip text={tr('Classes and reminders pause on these dates.')} />
               </div>
             </div>
             <button class="btn sm soft" onclick={() => startHoliday(null)}><Icon name="plus" size={18} /> {tr('Add day off')}</button>
@@ -669,7 +662,6 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Exams')}</h3>
-                <HelpTip text={tr('Exams show in Today and in search.')} />
               </div>
             </div>
             <button class="btn sm soft" onclick={() => startExam(null)}><Icon name="plus" size={18} /> {tr('Add exam')}</button>
@@ -729,7 +721,7 @@
         <section class="settings-section">
           <div class="pref-rows">
             <div class="pref-row accent-row">
-              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Accent color')}</span><HelpTip text={tr('Slide to pick a hue, then click Apply.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Accent color')}</span></div></div>
               <div class="accent-control">
                 <input
                   class="accent-slider"
@@ -749,7 +741,7 @@
               </div>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Theme')}</span><HelpTip text={tr('Follow Windows, or pin Light or Dark.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Theme')}</span></div></div>
               <div class="seg theme-seg" role="group" aria-label={tr('Theme')}>
                 {#each themeOptions as opt (opt.id)}
                   <button class={s.theme === opt.id ? 'active' : ''} onclick={() => app.updateSettings({ theme: opt.id })} aria-pressed={s.theme === opt.id}>{tr(opt.label)}</button>
@@ -757,7 +749,7 @@
               </div>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-density">{tr('Timetable density')}</label><HelpTip text={tr('Comfortable rows or tighter compact rows.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-density">{tr('Timetable density')}</label></div></div>
               <select id="pref-density" class="select sm pref-control" value={s.density} onchange={(e) => app.updateSettings({ density: (e.currentTarget as HTMLSelectElement).value as 'comfortable' | 'compact' })}>
                 <option value="comfortable">{tr('Comfortable')}</option><option value="compact">{tr('Compact')}</option>
               </select>
@@ -769,13 +761,13 @@
               </select>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-motion">{tr('Reduce motion')}</label><HelpTip text={tr('Shortens or removes animations.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-motion">{tr('Reduce motion')}</label></div></div>
               <select id="pref-motion" class="select sm pref-control" value={s.reduceMotion} onchange={(e) => app.updateSettings({ reduceMotion: (e.currentTarget as HTMLSelectElement).value as ToggleMode })}>
                 {#each toggleOptions as opt (opt.id)}<option value={opt.id}>{tr(opt.label)}</option>{/each}
               </select>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-view">{tr('Default timetable view')}</label><HelpTip text={tr('The view Week opens with.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-view">{tr('Default timetable view')}</label></div></div>
               <select id="pref-view" class="select sm pref-control" value={s.defaultView} onchange={(e) => app.updateSettings({ defaultView: (e.currentTarget as HTMLSelectElement).value as TimetableView })}>
                 {#each viewOptions as opt (opt.id)}<option value={opt.id}>{tr(opt.label)}</option>{/each}
               </select>
@@ -784,8 +776,8 @@
               <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Window background')}</span><HelpTip text={tr('The window always uses a solid background.')} /></div></div>
               <span class="chip outline">{tr('Solid')}</span>
             </div>
-            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-weekends">{tr('Show Saturday and Sunday')}</label><HelpTip text={tr('Include the weekend in the Week view.')} /></div></div><input id="pref-weekends" type="checkbox" checked={s.showWeekends} onchange={(e) => app.updateSettings({ showWeekends: e.currentTarget.checked })} /></div>
-            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-empty-periods">{tr('Hide empty period rows')}</label><HelpTip text={tr('Fold away periods with no class all week.')} /></div></div><input id="pref-empty-periods" type="checkbox" checked={s.hideEmptyPeriods} onchange={(e) => app.updateSettings({ hideEmptyPeriods: e.currentTarget.checked })} /></div>
+            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-weekends">{tr('Show Saturday and Sunday')}</label></div></div><input id="pref-weekends" type="checkbox" checked={s.showWeekends} onchange={(e) => app.updateSettings({ showWeekends: e.currentTarget.checked })} /></div>
+            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-empty-periods">{tr('Hide empty period rows')}</label></div></div><input id="pref-empty-periods" type="checkbox" checked={s.hideEmptyPeriods} onchange={(e) => app.updateSettings({ hideEmptyPeriods: e.currentTarget.checked })} /></div>
           </div>
         </section>
         {/if}
@@ -797,14 +789,13 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Class reminders')}</h3>
-                <HelpTip text={tr('A Windows notification before each class.')} />
               </div>
             </div>
             <button class="btn sm" onclick={() => app.testNotification()}><Icon name="bell" size={18} /> {tr('Send test')}</button>
           </div>
           <div class="pref-rows">
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-lead">{tr('Remind me before class')}</label><HelpTip text={tr('Global lead time for reminders.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-lead">{tr('Remind me before class')}</label></div></div>
               <select id="pref-lead" class="select sm pref-control" value={String(s.reminderLeadMinutes)} onchange={(e) => app.updateSettings({ reminderLeadMinutes: clamp(Number((e.currentTarget as HTMLSelectElement).value) || 10, 0, 120) })}>
                 <option value="0">{tr('At the start of class')}</option>
                 <option value="5">{tr('{n} minutes before', { n: 5 })}</option>
@@ -824,7 +815,7 @@
                 <div class="row"><span class="chip outline">{tr('Reminders are on')}</span><button class="btn sm" onclick={() => app.muteRemindersToday()}>{tr('Mute for today')}</button></div>
               {/if}
             </div>
-            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-reminders-on">{tr('Show class reminders')}</label><HelpTip text={tr('Turn all class notifications on or off.')} /></div></div><input id="pref-reminders-on" type="checkbox" checked={s.remindersEnabled} onchange={(e) => app.updateSettings({ remindersEnabled: e.currentTarget.checked })} /></div>
+            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-reminders-on">{tr('Show class reminders')}</label></div></div><input id="pref-reminders-on" type="checkbox" checked={s.remindersEnabled} onchange={(e) => app.updateSettings({ remindersEnabled: e.currentTarget.checked })} /></div>
             <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-quiet">{tr('Quiet hours')}</label><HelpTip text={tr('Reminders during quiet hours are skipped. Quiet hours can cross midnight. Per-subject lead time is in Subjects.')} /></div></div><input id="pref-quiet" type="checkbox" checked={s.quietEnabled} onchange={(e) => app.updateSettings({ quietEnabled: e.currentTarget.checked })} /></div>
             {#if s.quietEnabled}
               <div class="pref-row">
@@ -847,20 +838,19 @@
             <div class="section-titles">
               <div class="heading-line">
                 <h3>{tr('Motivation lines')}</h3>
-                <HelpTip text={tr('Timer presets are on the Focus screen.')} />
               </div>
             </div>
             <button class="btn sm soft" onclick={() => app.openModal('motivation')}><Icon name="edit" size={18} /> {tr('Manage lines')}</button>
           </div>
           <div class="pref-rows">
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-mot-interval">{tr('Change line every')}</label><HelpTip text={tr('How often the message changes.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-mot-interval">{tr('Change line every')}</label></div></div>
               <select id="pref-mot-interval" class="select sm pref-control" value={s.motivationIntervalMinutes} onchange={(e) => app.updateSettings({ motivationIntervalMinutes: clamp(Number((e.currentTarget as HTMLSelectElement).value) || 3, 1, 60) })}>
                 {#each [1, 2, 3, 5, 10, 15] as m (m)}<option value={m}>{m === 1 ? tr('1 minute') : tr('{n} minutes', { n: m })}</option>{/each}
               </select>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Lines turned on')}</span><HelpTip text={tr('Only lines that are on and not blank show on Focus.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Lines turned on')}</span></div></div>
               <span class="hint">{tr('Focus')} {app.data.motivation.focus.filter((l) => l.enabled && l.text.trim()).length} · {tr('Break')} {app.data.motivation.break.filter((l) => l.enabled && l.text.trim()).length} · {tr('Finished')} {app.data.motivation.finished.filter((l) => l.enabled && l.text.trim()).length}</span>
             </div>
           </div>
@@ -872,14 +862,14 @@
         <section class="settings-section">
           <div class="pref-rows">
             <div class="pref-row">
-              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Language')}</span><HelpTip text={tr('App language and sample timetable.')} /></div></div>
+              <div class="pref-label"><div class="label-line"><span class="pref-name">{tr('Language')}</span></div></div>
               <div class="seg theme-seg" role="group" aria-label={tr('Language')}>
                 <button class={app.lang === 'en' ? 'active' : ''} onclick={() => void app.setLanguage('en')} aria-pressed={app.lang === 'en'}>{tr('English')}</button>
                 <button class={app.lang === 'vi' ? 'active' : ''} onclick={() => void app.setLanguage('vi')} aria-pressed={app.lang === 'vi'}>{tr('Vietnamese')}</button>
               </div>
             </div>
-            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-tray">{tr('Keep Scaphe in the tray')}</label><HelpTip text={tr('Closing the window hides it to the tray.')} /></div></div><input id="pref-tray" type="checkbox" checked={s.keepInTray} onchange={(e) => app.updateSettings({ keepInTray: e.currentTarget.checked })} /></div>
-            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-login">{tr('Start Scaphe when I sign in to Windows')}</label><HelpTip text={tr('Launches Scaphe quietly at sign-in.')} /></div></div><input id="pref-login" type="checkbox" checked={s.startOnLogin} onchange={(e) => app.setStartOnLogin(e.currentTarget.checked)} /></div>
+            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-tray">{tr('Keep Scaphe in the tray')}</label></div></div><input id="pref-tray" type="checkbox" checked={s.keepInTray} onchange={(e) => app.updateSettings({ keepInTray: e.currentTarget.checked })} /></div>
+            <div class="pref-row check-row"><div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-login">{tr('Start Scaphe when I sign in to Windows')}</label></div></div><input id="pref-login" type="checkbox" checked={s.startOnLogin} onchange={(e) => app.setStartOnLogin(e.currentTarget.checked)} /></div>
             <div class="pref-row hotkey-pref">
               <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-hotkey">{tr('Global quick add hotkey')}</label><HelpTip text={tr('Example: Ctrl+Shift+Space. Leave empty to turn it off.')} /></div></div>
               <div class="hotkey-control">
@@ -948,7 +938,6 @@
               <div class="pref-label">
                 <div class="label-line">
                   <label class="pref-name" for="pref-ai-model">{tr('Model')}</label>
-                  <HelpTip text={tr('Model name your provider offers.')} />
                 </div>
               </div>
               <input

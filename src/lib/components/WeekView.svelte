@@ -7,7 +7,6 @@
   import { t } from '$lib/i18n';
   import type { TimetableView } from '$lib/types';
   import Icon from './Icon.svelte';
-  import HelpTip from './HelpTip.svelte';
   import WeekBoard from './WeekBoard.svelte';
   import DayTimeline from './DayTimeline.svelte';
   import MonthView from './MonthView.svelte';
@@ -385,7 +384,6 @@
         <div class="tasks-panel-head">
           <div class="heading-line">
             <h2>{tr('Tasks')}</h2>
-            <HelpTip text={tr('Drag a task onto a cell, or open it and use a free slot.')} />
           </div>
           <button class="btn icon sm ghost" onclick={() => { tasksOpen = false; planOpenTaskId = null; }} title={tr('Close tasks panel')} aria-label={tr('Close tasks panel')}><Icon name="x" size={18} /></button>
         </div>
