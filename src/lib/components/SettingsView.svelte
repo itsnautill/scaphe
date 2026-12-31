@@ -15,15 +15,15 @@
   import Modal from './Modal.svelte';
 
   const settingsPages: { id: SettingsTab; group: 'School' | 'App'; label: string; description: string }[] = [
-    { id: 'schedule', group: 'School', label: 'Terms & bells', description: 'Manage terms, period times and which schedules run each day.' },
-    { id: 'subjects', group: 'School', label: 'Subjects', description: 'Set names, colours, teachers, rooms, reminders and study notes.' },
-    { id: 'planner', group: 'School', label: 'Exams & holidays', description: 'Track upcoming exams and dates when classes pause.' },
-    { id: 'appearance', group: 'App', label: 'Appearance', description: 'Choose Scaphe’s language, theme, accent and timetable layout.' },
-    { id: 'reminders', group: 'App', label: 'Reminders', description: 'Choose class notifications and quiet hours.' },
-    { id: 'focus', group: 'App', label: 'Focus', description: 'Manage focus messages and rotation.' },
-    { id: 'general', group: 'App', label: 'General', description: 'Set startup, tray behavior and the global quick-add shortcut.' },
-    { id: 'performance', group: 'App', label: 'Background & Performance', description: 'Choose when Scaphe releases a hidden WebView.' },
-    { id: 'aiImport', group: 'App', label: 'AI import', description: 'Configure the provider used only when you request an AI timetable import.' },
+    { id: 'schedule', group: 'School', label: 'Terms & bells', description: 'Terms, bell schedules and which schedule runs each day.' },
+    { id: 'subjects', group: 'School', label: 'Subjects', description: 'Names, colours, teachers, rooms and notes.' },
+    { id: 'planner', group: 'School', label: 'Exams & holidays', description: 'Exams and dates when classes pause.' },
+    { id: 'appearance', group: 'App', label: 'Appearance', description: 'Theme, accent and timetable layout.' },
+    { id: 'reminders', group: 'App', label: 'Reminders', description: 'Class notifications and quiet hours.' },
+    { id: 'focus', group: 'App', label: 'Focus', description: 'Focus messages and rotation.' },
+    { id: 'general', group: 'App', label: 'General', description: 'Language, startup, tray and the quick-add shortcut.' },
+    { id: 'performance', group: 'App', label: 'Background & Performance', description: 'When Scaphe releases a hidden WebView.' },
+    { id: 'aiImport', group: 'App', label: 'AI import', description: 'Provider for Import with AI. Nothing is sent until you use it.' },
     { id: 'data', group: 'App', label: 'Data', description: 'Backups, imports, exports and local storage.' }
   ];
   const settingsGroups = ['School', 'App'] as const;
@@ -235,13 +235,21 @@
   }
 
   // ---------------- Preferences ----------------
-  let hotkeyDraft = $state(app.data.settings.quickAddHotkey);
+  // Show "Ctrl+Shift+Space" while the saved value keeps "CommandOrControl".
+  function showHotkey(value: string): string {
+    return value.replace(/CommandOrControl|CommandOrCtrl|CmdOrCtrl/gi, 'Ctrl');
+  }
+  function savedHotkey(value: string): string {
+    return value.replace(/\bCtrl\b/gi, 'CommandOrControl');
+  }
+  let hotkeyDraft = $state(showHotkey(app.data.settings.quickAddHotkey));
   let hotkeyMessage = $state('');
   let exporting = $state(false);
 
   function saveHotkey() {
-    const value = hotkeyDraft.trim() || 'CommandOrControl+Shift+Space';
-    hotkeyDraft = value;
+    const typed = hotkeyDraft.trim();
+    const value = typed ? savedHotkey(typed) : 'CommandOrControl+Shift+Space';
+    hotkeyDraft = showHotkey(value);
     app.updateSettings({ quickAddHotkey: value });
     hotkeyMessage = 'Saved. Press it from any app to open Quick add.';
   }
@@ -367,7 +375,7 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Terms')}</h3>
-              <p class="hint">{tr('Each term has its own timetable. Week A / Week B terms alternate every week from the term start.')}</p>
+              <p class="hint">{tr('Each term has its own timetable. A/B weeks alternate from the start.')}</p>
             </div>
             <button class="btn sm soft" onclick={openNewTerm}><Icon name="plus" size={18} /> {tr('New term')}</button>
           </div>
@@ -426,7 +434,7 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Bell schedules and periods')}</h3>
-              <p class="hint">{tr('A schedule is a list of periods with start and end times. Use “Short day” for early-finish days.')}</p>
+              <p class="hint">{tr('A schedule is a list of periods with start and end times.')}</p>
             </div>
             <button class="btn sm soft" onclick={addSchedule}><Icon name="plus" size={18} /> {tr('New schedule')}</button>
           </div>
@@ -449,7 +457,7 @@
                 <Icon name="trash" size={18} /> {deleteSchedArmed ? tr('Click again to delete') : tr('Delete schedule')}
               </button>
             </div>
-            <p class="hint">{sched.id === s.defaultScheduleId ? tr('This is the default schedule for days without their own setting.') : tr('Used on:') + ' '}{schedDays.length && sched.id === s.defaultScheduleId ? tr('Set for {days}. Other days use it as the default.', { days: schedDays.join(', ') }) : schedDays.length ? schedDays.join(', ') : sched.id === s.defaultScheduleId ? '' : tr('No weekday uses it yet — set it below.')}</p>
+            <p class="hint">{sched.id === s.defaultScheduleId ? tr('Default schedule for days without their own setting.') + (schedDays.length ? ' ' + tr('Used on:') + ' ' + schedDays.join(', ') + '.' : '') : schedDays.length ? tr('Used on:') + ' ' + schedDays.join(', ') + '.' : tr('Not used by any weekday yet.')}</p>
 
             <div class="periods">
               <div class="period-row period-head">
@@ -500,11 +508,11 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Which schedule runs each day')}</h3>
-              <p class="hint">{tr('Pick a schedule per weekday. Add a date override for a single short day or exam day.')}</p>
+              <p class="hint">{tr('Pick a schedule for each weekday, or add one date override.')}</p>
             </div>
           </div>
           <div class="assign-grid">
-            <div class="stack tight">
+            <div class="stack tight stack-card">
               <span class="section-title">{tr('Weekdays')}</span>
               {#each DAY_NAMES as dayName, i (dayName)}
                 <div class="assign-row">
@@ -523,7 +531,7 @@
                 </div>
               {/each}
             </div>
-            <div class="stack tight">
+            <div class="stack tight stack-card">
               <span class="section-title">{tr('Date overrides')}</span>
               <div class="override-add">
                 <input class="input sm" type="date" bind:value={overrideDate} aria-label={tr('Override date')} />
@@ -560,7 +568,7 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Your subjects')}</h3>
-              <p class="hint">{tr('Subject names can be in any language, including Vietnamese with full accents. Color, teacher, room, what to bring and links apply to every class of that subject.')}</p>
+              <p class="hint">{tr('Names, colour, teacher, room and notes apply to every class.')}</p>
             </div>
             <button class="btn sm soft" onclick={openNewSubject}><Icon name="plus" size={18} /> {tr('Add subject')}</button>
           </div>
@@ -594,7 +602,7 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Days off and holidays')}</h3>
-              <p class="hint">{tr('Classes and reminders pause on these dates. Add a date range for a break.')}</p>
+              <p class="hint">{tr('Classes and reminders pause on these dates.')}</p>
             </div>
             <button class="btn sm soft" onclick={() => startHoliday(null)}><Icon name="plus" size={18} /> {tr('Add day off')}</button>
           </div>
@@ -641,7 +649,7 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Exams')}</h3>
-              <p class="hint">{tr('Exams show in Today and can be found with the search bar. Study tasks stay separate.')}</p>
+              <p class="hint">{tr('Exams show in Today and in search.')}</p>
             </div>
             <button class="btn sm soft" onclick={() => startExam(null)}><Icon name="plus" size={18} /> {tr('Add exam')}</button>
           </div>
@@ -695,39 +703,12 @@
 
     {:else}
       <div class="tab-body">
-        <!-- LANGUAGE -->
-        {#if app.settingsTab === 'general'}
-        <section class="settings-section">
-          <div class="section-head">
-            <div class="section-titles">
-              <h3>{tr('Language')}</h3>
-              <p class="hint">{tr('App language and sample timetable')}</p>
-            </div>
-          </div>
-          <div class="pref-rows">
-            <div class="pref-row">
-              <div class="pref-label"><span class="pref-name">{tr('Language')}</span><span class="hint">{tr('Choose the language for the app and the sample timetable. Switching on a sample timetable loads the matching template; your own timetable is kept.')}</span></div>
-              <div class="seg theme-seg" role="group" aria-label={tr('Language')}>
-                <button class={app.lang === 'en' ? 'active' : ''} onclick={() => void app.setLanguage('en')} aria-pressed={app.lang === 'en'}>{tr('English')}</button>
-                <button class={app.lang === 'vi' ? 'active' : ''} onclick={() => void app.setLanguage('vi')} aria-pressed={app.lang === 'vi'}>{tr('Vietnamese')}</button>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/if}
- 
         <!-- APPEARANCE -->
         {#if app.settingsTab === 'appearance'}
         <section class="settings-section">
-          <div class="section-head">
-            <div class="section-titles">
-              <h3>{tr('Appearance and motion')}</h3>
-              <p class="hint">{tr('Scaphe follows Windows for theme, transparency and motion unless you choose otherwise.')}</p>
-            </div>
-          </div>
           <div class="pref-rows">
             <div class="pref-row accent-row">
-              <div class="pref-label"><span class="pref-name">{tr('Accent color')}</span><span class="hint">{tr('Slide to pick the accent hue. The preview changes at once. Click Apply to save it.')}</span></div>
+              <div class="pref-label"><span class="pref-name">{tr('Accent color')}</span><span class="hint">{tr('Slide to pick a hue, then click Apply.')}</span></div>
               <div class="accent-control">
                 <input
                   class="accent-slider"
@@ -761,13 +742,13 @@
               </select>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><label class="pref-name" for="pref-transparency">{tr('Reduce transparency')}</label><span class="hint">{tr('Kept for older saves. The flat design always uses solid panels.')}</span></div>
+              <div class="pref-label"><label class="pref-name" for="pref-transparency">{tr('Reduce transparency')}</label><span class="hint">{tr('Kept for older saves. Panels are always solid.')}</span></div>
               <select id="pref-transparency" class="select sm pref-control" value={s.reduceTransparency} onchange={(e) => app.updateSettings({ reduceTransparency: (e.currentTarget as HTMLSelectElement).value as ToggleMode })}>
                 {#each toggleOptions as opt (opt.id)}<option value={opt.id}>{tr(opt.label)}</option>{/each}
               </select>
             </div>
             <div class="pref-row">
-              <div class="pref-label"><label class="pref-name" for="pref-motion">{tr('Reduce motion')}</label><span class="hint">{tr('Shortens or removes panel and menu animation.')}</span></div>
+              <div class="pref-label"><label class="pref-name" for="pref-motion">{tr('Reduce motion')}</label><span class="hint">{tr('Shortens or removes animations.')}</span></div>
               <select id="pref-motion" class="select sm pref-control" value={s.reduceMotion} onchange={(e) => app.updateSettings({ reduceMotion: (e.currentTarget as HTMLSelectElement).value as ToggleMode })}>
                 {#each toggleOptions as opt (opt.id)}<option value={opt.id}>{tr(opt.label)}</option>{/each}
               </select>
@@ -794,14 +775,14 @@
           <div class="section-head">
             <div class="section-titles">
               <h3>{tr('Class reminders')}</h3>
-              <p class="hint">{tr('A Windows notification shows the subject, room, start time and what to bring. Each subject can use its own lead time.')}</p>
+              <p class="hint">{tr('A Windows notification before each class.')}</p>
             </div>
             <button class="btn sm" onclick={() => app.testNotification()}><Icon name="bell" size={18} /> {tr('Send test')}</button>
           </div>
           <div class="pref-rows">
             <div class="pref-row">
               <div class="pref-label"><label class="pref-name" for="pref-lead">{tr('Remind me before class')}</label><span class="hint">{tr('Global lead time for reminders.')}</span></div>
-              <select id="pref-lead" class="select sm pref-control" value={s.reminderLeadMinutes} onchange={(e) => app.updateSettings({ reminderLeadMinutes: clamp(Number((e.currentTarget as HTMLSelectElement).value) || 10, 0, 120) })}>
+              <select id="pref-lead" class="select sm pref-control" value={String(s.reminderLeadMinutes)} onchange={(e) => app.updateSettings({ reminderLeadMinutes: clamp(Number((e.currentTarget as HTMLSelectElement).value) || 10, 0, 120) })}>
                 <option value="0">{tr('At the start of class')}</option>
                 <option value="5">{tr('{n} minutes before', { n: 5 })}</option>
                 <option value="10">{tr('{n} minutes before', { n: 10 })}</option>
@@ -833,7 +814,7 @@
               </div>
             {/if}
           </div>
-          <p class="hint">{tr('Quiet hours cross midnight safely. Reminders missed while the PC was asleep or off are skipped, never sent in a pile. Per-subject lead time is in the Subjects tab.')}</p>
+          <p class="hint">{tr('Quiet hours can cross midnight. Per-subject lead time is in Subjects.')}</p>
         </section>
         {/if}
  
@@ -842,14 +823,13 @@
         <section class="settings-section">
           <div class="section-head">
             <div class="section-titles">
-              <h3>{tr('Focus and motivation lines')}</h3>
-              <p class="hint">{tr('The line on the Focus screen changes every few minutes. Edit the sets for focus, breaks and finished sessions.')}</p>
+              <h3>{tr('Motivation lines')}</h3>
             </div>
             <button class="btn sm soft" onclick={() => app.openModal('motivation')}><Icon name="edit" size={18} /> {tr('Manage lines')}</button>
           </div>
           <div class="pref-rows">
             <div class="pref-row">
-              <div class="pref-label"><label class="pref-name" for="pref-mot-interval">{tr('Change line every')}</label><span class="hint">{tr('How often the message on Focus rotates.')}</span></div>
+              <div class="pref-label"><label class="pref-name" for="pref-mot-interval">{tr('Change line every')}</label><span class="hint">{tr('How often the message changes.')}</span></div>
               <select id="pref-mot-interval" class="select sm pref-control" value={s.motivationIntervalMinutes} onchange={(e) => app.updateSettings({ motivationIntervalMinutes: clamp(Number((e.currentTarget as HTMLSelectElement).value) || 3, 1, 60) })}>
                 {#each [1, 2, 3, 5, 10, 15] as m (m)}<option value={m}>{m === 1 ? tr('1 minute') : tr('{n} minutes', { n: m })}</option>{/each}
               </select>
@@ -859,27 +839,28 @@
               <span class="hint">{tr('Focus')} {app.data.motivation.focus.filter((l) => l.enabled && l.text.trim()).length} · {tr('Break')} {app.data.motivation.break.filter((l) => l.enabled && l.text.trim()).length} · {tr('Finished')} {app.data.motivation.finished.filter((l) => l.enabled && l.text.trim()).length}</span>
             </div>
           </div>
-          <p class="hint">{tr('Timer presets (25/5, 50/10 and custom) are on the Focus screen under “Custom”.')}</p>
+          <p class="hint">{tr('Timer presets are on the Focus screen.')}</p>
         </section>
         {/if}
  
-        <!-- TRAY, HOTKEY, LOGIN -->
+        <!-- GENERAL: LANGUAGE, TRAY, HOTKEY, LOGIN -->
         {#if app.settingsTab === 'general'}
         <section class="settings-section">
-          <div class="section-head">
-            <div class="section-titles">
-              <h3>{tr('Tray, quick add and startup')}</h3>
-              <p class="hint">{tr('Scaphe stays in the tray so reminders still arrive. Closing the window hides it to the tray.')}</p>
-            </div>
-          </div>
           <div class="pref-rows">
+            <div class="pref-row">
+              <div class="pref-label"><span class="pref-name">{tr('Language')}</span><span class="hint">{tr('App language and sample timetable.')}</span></div>
+              <div class="seg theme-seg" role="group" aria-label={tr('Language')}>
+                <button class={app.lang === 'en' ? 'active' : ''} onclick={() => void app.setLanguage('en')} aria-pressed={app.lang === 'en'}>{tr('English')}</button>
+                <button class={app.lang === 'vi' ? 'active' : ''} onclick={() => void app.setLanguage('vi')} aria-pressed={app.lang === 'vi'}>{tr('Vietnamese')}</button>
+              </div>
+            </div>
             <label class="pref-row check-row"><span class="pref-label"><span class="pref-name">{tr('Keep Scaphe in the tray')}</span><span class="hint">{tr('Closing the window hides it to the tray.')}</span></span><input type="checkbox" checked={s.keepInTray} onchange={(e) => app.updateSettings({ keepInTray: e.currentTarget.checked })} /></label>
             <label class="pref-row check-row"><span class="pref-label"><span class="pref-name">{tr('Start Scaphe when I sign in to Windows')}</span><span class="hint">{tr('Launches Scaphe quietly at sign-in.')}</span></span><input type="checkbox" checked={s.startOnLogin} onchange={(e) => app.setStartOnLogin(e.currentTarget.checked)} /></label>
             <div class="pref-row hotkey-pref">
-              <div class="pref-label"><label class="pref-name" for="pref-hotkey">{tr('Global quick add hotkey')}</label><span class="hint">{tr('Use names like CommandOrControl+Shift+Space. Leave empty to turn the global hotkey off. The hotkey opens Quick add task from any app.')}</span></div>
+              <div class="pref-label"><label class="pref-name" for="pref-hotkey">{tr('Global quick add hotkey')}</label><span class="hint">{tr('Example: Ctrl+Shift+Space. Leave empty to turn it off.')}</span></div>
               <div class="hotkey-control">
                 <div class="input-group hotkey-row">
-                  <input id="pref-hotkey" class="input sm" bind:value={hotkeyDraft} placeholder="CommandOrControl+Shift+Space" maxlength="80" spellcheck="false" />
+                  <input id="pref-hotkey" class="input sm" bind:value={hotkeyDraft} placeholder="Ctrl+Shift+Space" maxlength="80" spellcheck="false" />
                   <button class="btn sm soft" onclick={saveHotkey}><Icon name="check" size={18} /> {tr('Save hotkey')}</button>
                 </div>
                 {#if hotkeyMessage}<span class="hint ok-text">{hotkeyMessage}</span>{/if}
@@ -892,17 +873,11 @@
         <!-- BACKGROUND & PERFORMANCE -->
         {#if app.settingsTab === 'performance'}
         <section class="settings-section">
-          <div class="section-head">
-            <div class="section-titles">
-              <h3>{tr('Background & Performance')}</h3>
-              <p class="hint">{tr('Controls how Scaphe behaves while it is hidden in the system tray.')}</p>
-            </div>
-          </div>
           <div class="pref-rows">
             <div class="pref-row">
               <div class="pref-label">
                 <label class="pref-name" for="pref-idle-timeout">{tr('Destroy WebView after inactivity')}</label>
-                <span class="hint">{tr('Automatically release WebView resources after Scaphe has remained minimized to the system tray for a specified amount of time.')}</span>
+                <span class="hint">{tr('Release the WebView after Scaphe stays minimized for a set time.')}</span>
               </div>
               <select
                 id="pref-idle-timeout"
@@ -926,12 +901,6 @@
         <!-- AI IMPORT -->
         {#if app.settingsTab === 'aiImport'}
         <section class="settings-section">
-          <div class="section-head">
-            <div class="section-titles">
-              <h3>{tr('AI provider')}</h3>
-              <p class="hint">{tr('Used only when you run Import with AI from the timetable menu. Nothing is sent until then.')}</p>
-            </div>
-          </div>
           <div class="pref-rows">
             <div class="pref-row">
               <div class="pref-label">
@@ -964,7 +933,7 @@
             <div class="pref-row hotkey-pref">
               <div class="pref-label">
                 <label class="pref-name" for="pref-ai-key">{tr('API key')}</label>
-                <span class="hint">{tr('Saved in Windows Credential Manager. It is never shown, logged or exported.')}</span>
+                <span class="hint">{tr('Saved in Windows Credential Manager. Never shown or exported.')}</span>
               </div>
               <div class="ai-key-control">
                 <div class="input-group hotkey-row">
@@ -992,18 +961,13 @@
               <button class="btn sm" onclick={() => void testAiConnection()} disabled={testing || keyBusy || !keyStatus}>{testing ? tr('Testing…') : tr('Test')}</button>
             </div>
           </div>
-          <p class="hint">{tr('Your API key stays in Windows Credential Manager. It is never stored with your timetable or included in backups and exports.')}</p>
         </section>
         {/if}
 
         <!-- DATA -->
         {#if app.settingsTab === 'data'}
         <section class="settings-section">
-          <div class="section-head">
-            <div class="section-titles">
-              <h3>{tr('Data, backups and export')}</h3>
-              <p class="hint">{tr('Everything stays on this PC in a local SQLite file. No account, no network, no cloud sync.')}</p>
-            </div>
+          <div class="section-head end-only">
             <span class="chip outline"><Icon name="database" size={18} /> {app.storageMode === 'sqlite' ? tr('Local SQLite') : tr('Browser preview')}</span>
           </div>
           <div class="row wrap data-actions">
@@ -1014,7 +978,6 @@
             <button class="btn sm" onclick={() => runExport(exportTimetableICS)} disabled={exporting}><Icon name="calendar" size={18} /> {tr('Export ICS calendar')}</button>
           </div>
           <p class="hint">{tr('Automatic daily backup:')} {app.backups.length ? tr('{n} backups kept', { n: app.backups.length }) : tr('starts with your first change')} · {tr('last saved')} {app.lastSavedAt ? new Date(app.lastSavedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'} · {tr('data size')} {fmtBytes(JSON.stringify(app.data).length)}.</p>
-          <p class="hint">{tr('Scaphe works offline. Timetable and task data never leaves this computer unless you export it yourself.')}</p>
           <div class="row">
             <button class="btn sm ghost" onclick={() => app.openModal('shortcuts')}><Icon name="keyboard" size={18} /> {tr('Keyboard shortcuts')}</button>
           </div>
@@ -1122,7 +1085,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-bottom: 8px;
+    margin-bottom: 14px;
   }
   .settings-page-head h2 {
     margin: 0;
@@ -1141,9 +1104,8 @@
   .settings-section {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 20px 0 22px;
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    padding: 2px 0 18px;
   }
   .settings-section:last-child {
     border-bottom: 0;
@@ -1152,7 +1114,11 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .section-head.end-only {
+    justify-content: flex-end;
   }
   .section-titles {
     display: flex;
@@ -1170,9 +1136,24 @@
     flex: 0 0 auto;
     margin-top: 2px;
   }
-  .item-list {
+  .item-list,
+  .pref-rows,
+  .periods,
+  .stack-card {
+    padding: 0 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 12px);
+  }
+  .item-list,
+  .pref-rows,
+  .periods {
     display: flex;
     flex-direction: column;
+  }
+  .stack-card {
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
   .item-row {
     display: flex;
@@ -1182,8 +1163,8 @@
     padding: 8px 0;
     border-bottom: 1px solid var(--line);
   }
-  .item-row:first-child {
-    border-top: 1px solid var(--line);
+  .item-row:last-child {
+    border-bottom: 0;
   }
   .row-main {
     flex: 1 1 auto;
@@ -1235,7 +1216,8 @@
     flex-direction: column;
     gap: 10px;
     padding: 14px;
-    border-radius: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 12px);
     background: var(--card);
   }
   .editor-title {
@@ -1345,6 +1327,18 @@
     border-bottom: 1px solid var(--line);
     padding: 2px 0;
   }
+  .override-row:last-child {
+    border-bottom: 0;
+  }
+  .stack-card .section-title {
+    padding-top: 4px;
+  }
+  .stack-card .override-add {
+    padding: 6px 0;
+  }
+  .stack-card .assign-row {
+    min-height: 40px;
+  }
   .override-row .btn.icon.xs {
     width: 36px;
     min-width: 36px;
@@ -1362,28 +1356,26 @@
     background: var(--raised);
     color: var(--sc, var(--text));
   }
-  .pref-rows {
-    display: flex;
-    flex-direction: column;
-  }
   .pref-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
+    flex-wrap: wrap;
+    gap: 8px 18px;
     min-height: 58px;
-    padding: 9px 0;
+    padding: 10px 0;
     border-bottom: 1px solid var(--line);
   }
-  .pref-row:first-child {
-    border-top: 1px solid var(--line);
+  .pref-row:last-child {
+    border-bottom: 0;
   }
   .pref-label {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-    flex: 1 1 auto;
+    flex: 1 1 220px;
+    overflow-wrap: anywhere;
   }
   .pref-name {
     font-size: 14px;
@@ -1484,6 +1476,17 @@
     }
     .settings-inner {
       padding: 20px 24px 40px;
+    }
+    .pref-control {
+      width: 160px;
+      flex-basis: 160px;
+    }
+    .hotkey-control,
+    .ai-key-control {
+      flex-basis: 300px;
+    }
+    .accent-slider {
+      width: 120px;
     }
   }
   @media (max-width: 820px) {
