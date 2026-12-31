@@ -568,6 +568,42 @@ a {
 .select {
   cursor: pointer;
 }
+
+/* Native selects are enhanced by DropdownLayer into our own dropdown. */
+.dropdown-wrap {
+  display: contents;
+}
+select.dropdown-native,
+select[data-dropdown-native="1"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+}
+.dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.dropdown-trigger .dropdown-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.dropdown-caret {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
 .input[type="date"],
 .input[type="time"] {
   cursor: pointer;

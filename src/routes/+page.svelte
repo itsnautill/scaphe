@@ -11,6 +11,7 @@
   import PrintSheet from '$lib/components/PrintSheet.svelte';
   import Icon from '$lib/components/Icon.svelte';
   import TextContextMenu from '$lib/components/TextContextMenu.svelte';
+  import DropdownLayer from '$lib/components/DropdownLayer.svelte';
 
   type ViewLoader = () => Promise<{ default: Component<any> }>;
   type SecondaryView = Exclude<ViewName, 'week'>;
@@ -306,6 +307,7 @@
 <Toasts />
 <PrintSheet />
 <TextContextMenu />
+<DropdownLayer />
 
 <style>
   .content.focus-content {
