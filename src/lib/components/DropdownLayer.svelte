@@ -90,6 +90,7 @@
     });
     trigger.addEventListener('keydown', (e) => onTriggerKeydown(e, select, trigger));
     trigger.addEventListener('pointerenter', () => refresh(select));
+    trigger.addEventListener('focus', () => refresh(select));
 
     const observer = new MutationObserver(() => refresh(select));
     observer.observe(select, {
@@ -275,13 +276,29 @@
     close(false);
   }
 
+  function refreshAll() {
+    selectObservers.forEach((_observer, select) => {
+      if (document.contains(select)) refresh(select);
+    });
+  }
+
   onMount(() => {
     scan(document);
+    void tick().then(refreshAll);
+    requestAnimationFrame(refreshAll);
     const bodyObserver = new MutationObserver((mutations) => {
+      let added = false;
       for (const m of mutations) {
         m.addedNodes.forEach((node) => {
-          if (node instanceof HTMLElement) scan(node);
+          if (node instanceof HTMLElement) {
+            scan(node);
+            added = true;
+          }
         });
+      }
+      if (added) {
+        void tick().then(refreshAll);
+        requestAnimationFrame(refreshAll);
       }
     });
     bodyObserver.observe(document.body, { childList: true, subtree: true });
