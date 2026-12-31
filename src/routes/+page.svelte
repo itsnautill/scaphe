@@ -10,6 +10,7 @@
   import Toasts from '$lib/components/Toasts.svelte';
   import PrintSheet from '$lib/components/PrintSheet.svelte';
   import Icon from '$lib/components/Icon.svelte';
+  import HelpTip from '$lib/components/HelpTip.svelte';
   import TextContextMenu from '$lib/components/TextContextMenu.svelte';
   import DropdownLayer from '$lib/components/DropdownLayer.svelte';
   import TooltipLayer from '$lib/components/TooltipLayer.svelte';
@@ -278,7 +279,7 @@
           >
             <MotivationEditor />
             <div class="dialog-foot embedded">
-              <span class="hint grow">Lines are saved on this PC and stay completely offline.</span>
+              <span class="grow"></span>
               <button class="btn sm primary" onclick={() => app.closeModal()}><Icon name="check" size={18} /> Done</button>
             </div>
           </Modal>
@@ -296,7 +297,8 @@
             {/each}
           </div>
           <div class="dialog-foot embedded">
-            <span class="hint grow">Shortcuts with Ctrl work with Command on a Mac keyboard.</span>
+            <span class="grow"></span>
+            <HelpTip text="Shortcuts with Ctrl work with Command on a Mac keyboard." />
             <button class="btn sm primary" onclick={() => app.closeModal()}>Close</button>
           </div>
         </Modal>

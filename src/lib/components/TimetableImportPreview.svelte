@@ -5,6 +5,7 @@
   import type { TimetableImportDraft } from '$lib/timetable-import';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
   import Modal from './Modal.svelte';
 
   interface Props {
@@ -99,8 +100,10 @@
     <div class="edit-grid">
     <section class="preview-section" aria-labelledby="periods-heading">
       <div class="section-head">
-        <h3 id="periods-heading">{tr('Periods and breaks')}</h3>
-        <span class="hint">{tr('Adjust labels or times before importing.')}</span>
+        <span class="heading-line">
+          <h3 id="periods-heading">{tr('Periods and breaks')}</h3>
+          <HelpTip text={tr('Adjust labels or times before importing.')} />
+        </span>
       </div>
       {#if periods.length}
         <div class="period-list">
@@ -121,8 +124,10 @@
 
     <section class="preview-section" aria-labelledby="subjects-heading">
       <div class="section-head">
-        <h3 id="subjects-heading">{tr('Subjects')}</h3>
-        <span class="hint">{tr('Names and rooms are editable.')}</span>
+        <span class="heading-line">
+          <h3 id="subjects-heading">{tr('Subjects')}</h3>
+          <HelpTip text={tr('Names and rooms are editable.')} />
+        </span>
       </div>
       {#if subjects.length}
         <div class="subject-list">
@@ -142,8 +147,10 @@
 
     <section class="preview-section lessons-section" aria-labelledby="lessons-heading">
       <div class="section-head">
-        <h3 id="lessons-heading">{tr('Lessons')}</h3>
-        <span class="hint">{tr('Change the subject or remove a lesson before importing.')}</span>
+        <span class="heading-line">
+          <h3 id="lessons-heading">{tr('Lessons')}</h3>
+          <HelpTip text={tr('Change the subject or remove a lesson before importing.')} />
+        </span>
       </div>
       {#if cells.length}
         <div class="lesson-list" role="table" aria-label={tr('Lessons to import')}>
@@ -170,7 +177,8 @@
   </div>
 
   {#snippet footer()}
-    <span class="hint grow">{tr('Your existing subjects are kept so linked tasks and history stay intact.')}</span>
+    <span class="grow"></span>
+    <HelpTip text={tr('Your existing subjects are kept so linked tasks and history stay intact.')} />
     <button class="btn sm ghost" onclick={oncancel} disabled={busy}>{tr('Cancel')}</button>
     <button class="btn sm primary" onclick={commit} disabled={busy}>
       <Icon name={busy ? 'clock' : 'upload'} size={18} /> {busy ? tr('Creating backup…') : tr('Import timetable')}
@@ -197,9 +205,9 @@
   .day-labels { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--ink-2); }
   .edit-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 12px; align-items: start; min-width: 0; }
   .preview-section { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .section-head h3 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 650; }
-  .section-head .hint { font-size: 11px; }
+  .heading-line { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
   .period-list, .subject-list { display: grid; gap: 5px; max-height: 190px; overflow: auto; padding-right: 3px; }
   .period-row, .subject-row { display: flex; align-items: end; gap: 7px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
   .row-number { width: 22px; align-self: center; color: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }

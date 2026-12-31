@@ -6,6 +6,7 @@
   import { t } from '$lib/i18n';
   import Modal from './Modal.svelte';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -56,15 +57,11 @@
   onclose={() => app.closeModal()}
 >
   <div class="stack">
-    <div class="banner info">
-      <Icon name="info" size={18} />
-      <span>{tr('One automatic backup is made on the first change each day. The 21 newest automatic backups are kept. Manual backups stay until you delete them in the data folder.')}</span>
-    </div>
-
     <div class="row wrap">
       <button class="btn sm primary" onclick={() => app.createBackup()}><Icon name="plus" size={18} /> {tr('Create backup now')}</button>
       <button class="btn sm" onclick={exportFile} disabled={exporting}><Icon name="download" size={18} /> {exporting ? tr('Exporting…') : tr('Export JSON file')}</button>
       <button class="btn sm" onclick={() => app.openModal('import')}><Icon name="upload" size={18} /> {tr('Import a file…')}</button>
+      <HelpTip text={tr('One automatic backup is made on the first change each day. The 21 newest automatic backups are kept. Manual backups stay until you delete them in the data folder. The data folder holds the SQLite file and backup files.')} />
       <span class="grow"></span>
       <button class="btn icon sm ghost" onclick={() => app.loadBackups()} title={tr('Refresh list')} aria-label={tr('Refresh backup list')}><Icon name="repeat" size={18} /></button>
     </div>
@@ -101,11 +98,11 @@
         {/each}
       </div>
     {/if}
-    <p class="hint">{tr('The data folder holds the SQLite file and backup files. Open it from the data folder path in Settings → Preferences.')}</p>
   </div>
 
   <div class="dialog-foot embedded">
-    <span class="hint grow">{tr('Undo (Ctrl+Z) works after a restore.')}</span>
+    <span class="grow"></span>
+    <HelpTip text={tr('Undo (Ctrl+Z) works after a restore.')} />
     <button class="btn sm ghost" onclick={() => app.closeModal()}>{tr('Close')}</button>
   </div>
 </Modal>

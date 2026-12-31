@@ -4,6 +4,7 @@
   import type { Priority, RepeatMode, Subtask } from '$lib/types';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -164,7 +165,10 @@
     </div>
 
     <div class="field">
-      <label for="tp-remind">{tr('Task reminder')}</label>
+      <div class="field-label-row">
+        <label class="field-label" for="tp-remind">{tr('Task reminder')}</label>
+        <HelpTip text={tr('Task reminders are quiet during quiet hours and when reminders are muted.')} />
+      </div>
       <select id="tp-remind" class="select" bind:value={remind}>
         <option value="global">{tr('Use the global reminder ({n} min before)', { n: app.data.settings.reminderLeadMinutes })}</option>
         <option value="off">{tr('No reminder for this task')}</option>
@@ -174,14 +178,13 @@
         <option value="30">{tr('{n} minutes before', { n: 30 })}</option>
         <option value="60">{tr('1 hour before')}</option>
       </select>
-      <span class="hint">{tr('Task reminders are quiet during quiet hours and when reminders are muted.')}</span>
     </div>
 
     <hr class="divider" />
 
     <section class="stack tight">
       <div class="row between">
-        <span class="section-title">{tr('Plan on the timetable')}</span>
+        <span class="section-title title-line">{tr('Plan on the timetable')}<HelpTip text={tr('Suggested free slots before the due date never overlap a class or another planned task. Drag the task onto the Week grid to pick any other free cell.')} /></span>
         {#if task.scheduledDate && task.scheduledStart && !task.done}
           <button class="btn xs ghost" onclick={() => app.unscheduleTask(taskId)}><Icon name="x" size={18} /> {tr('Unschedule')}</button>
         {/if}
@@ -197,7 +200,6 @@
       {:else if task.done}
         <p class="hint">{tr('This task is done. No need to plan it.')}</p>
       {:else}
-        <p class="hint">{tr('Suggested free slots before the due date. They never overlap a class or another planned task. Drag the task onto the Week grid to pick any other free cell.')}</p>
         {#if suggestions.length === 0}
           <div class="hint no-slot"><Icon name="info" size={18} /> {tr('No free slot fits before the due date. Try a shorter estimate or a later due date.')}</div>
         {:else}
@@ -292,6 +294,12 @@
   }
   .done-banner span {
     flex: 1 1 160px;
+  }
+  .field-label-row,
+  .title-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
   }
   .planned-box {
     display: flex;

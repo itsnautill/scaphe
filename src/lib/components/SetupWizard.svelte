@@ -210,7 +210,7 @@
 
           <div class="pane-sub">
             <h3>{tr('Preferences')}</h3>
-            <p class="hint">{tr('These can be changed any time in Settings → Preferences.')}</p>
+            <p class="hint">{tr('These can be changed any time in Settings.')}</p>
           </div>
           <div class="form-grid two">
             <div class="field">

@@ -4,6 +4,7 @@
   import { t } from '$lib/i18n';
   import Modal from './Modal.svelte';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -82,10 +83,12 @@
       </div>
 
       <div class="field">
-        <label for="import-text">{tr('Or paste a table, CSV, ICS or JSON here')}</label>
+        <div class="field-label-row">
+          <label class="field-label" for="import-text">{tr('Or paste a table, CSV, ICS or JSON here')}</label>
+          <HelpTip text={tr('Nothing is changed until you press Import.')} />
+        </div>
         <textarea id="import-text" class="textarea paste-area" rows="10" bind:value={text} spellcheck="false" placeholder={tr('Paste a timetable from Excel or Google Sheets. The first row must hold day names (Mon, Tue… or Thứ 2, Thứ 3…). Each next row starts with a period time or label.')}></textarea>
-        <div class="row between">
-          <span class="hint">{tr('Nothing is changed until you press Import.')}</span>
+        <div class="row end">
           <button class="btn xs ghost" onclick={loadExample}>{tr('Paste an example')}</button>
         </div>
       </div>
@@ -116,7 +119,6 @@
             <strong>{hasSomething ? tr('Ready to import: {label}', { label: parsed.label }) : tr('No classes found in this file')}</strong>
             {#if hasSomething}
               <p>{tr('{c} classes in {s} subjects.', { c: summary.slots, s: summary.subjects })}{summary.exams ? ' ' + tr('{n} exams', { n: summary.exams }) : ''}{summary.days ? ` · ${summary.days}` : ''}</p>
-              <p class="hint">{tr('Classes that already exist are skipped. Existing subjects are reused by name. Everything is added to {term}.', { term: app.activeTerm.name })}</p>
             {:else}
               <p>{tr('Check that each row has a day and a period that exists in your bell schedule.')}</p>
             {/if}
@@ -129,6 +131,7 @@
   <div class="dialog-foot embedded">
     <button class="btn sm ghost" onclick={() => app.openModal('backup')}><Icon name="database" size={18} /> {tr('Backups')}</button>
     <span class="grow"></span>
+    <HelpTip text={tr('Classes that already exist are skipped. Existing subjects are reused by name. Everything is added to {term}.', { term: app.activeTerm.name })} />
     <button class="btn sm ghost" onclick={() => app.closeModal()}>{tr('Cancel')}</button>
     <button class="btn sm primary" onclick={apply} disabled={!canApply}>
       <Icon name={parsed.kind === 'state' ? 'alert-triangle' : 'upload'} size={18} />
@@ -138,6 +141,11 @@
 </Modal>
 
 <style>
+  .field-label-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
   .import-grid {
     display: flex;
     flex-direction: column;

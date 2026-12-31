@@ -6,6 +6,7 @@
   import { t } from '$lib/i18n';
   import type { Motivation, TimerPreset } from '$lib/types';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
   import FlipClock from './FlipClock.svelte';
   import Modal from './Modal.svelte';
 
@@ -171,7 +172,6 @@
 
       <footer class="focus-foot">
         <span><span class="kbd">Space</span> {tr('start or pause')}</span>
-        <span>{tr('Timer keeps real time while minimized or asleep.')}</span>
         <span><span class="kbd">Esc</span> {tr('leave Focus')}</span>
       </footer>
     {:else}
@@ -263,7 +263,7 @@
     </div>
     <hr class="divider" />
     <div class="stack tight">
-      <span class="section-title">{tr('New custom preset')}</span>
+      <span class="section-title title-line">{tr('New custom preset')}<HelpTip text={tr('New presets become active straight away when the timer is at rest. The 25/5 and 50/10 presets can be removed if you do not need them.')} /></span>
       <div class="field">
         <label for="fp-name">{tr('Name')}</label>
         <input id="fp-name" class="input sm" bind:value={newName} placeholder={tr('e.g. 15 / 3 reading')} maxlength="24" />
@@ -278,7 +278,6 @@
       <div class="row end">
         <button class="btn sm primary" onclick={addPreset}><Icon name="plus" size={18} /> {tr('Add preset')}</button>
       </div>
-      <p class="hint">{tr('New presets become active straight away when the timer is at rest. The 25/5 and 50/10 presets can be removed if you do not need them.')}</p>
     </div>
   </Modal>
 {/if}
@@ -302,6 +301,11 @@
 {/if}
 
 <style>
+  .title-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
   .focus-view {
     height: 100%;
     min-height: 0;

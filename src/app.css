@@ -1123,6 +1123,44 @@ input[type="radio"] {
 }
 
 /* --------------------------------------------------------------------------
+   Tooltips (contextual help icons and title tooltips share this style).
+   They show at once and fade out on leave, with no motion.
+   -------------------------------------------------------------------------- */
+.ui-tooltip {
+  position: fixed;
+  z-index: 140;
+  max-width: 260px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--menu-border);
+  border-radius: 8px;
+  box-shadow: var(--menu-shadow);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 140ms ease;
+}
+.ui-tooltip.is-leaving {
+  opacity: 0;
+}
+.ui-tooltip[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-tooltip {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Reduced motion follows Windows or the in-app setting.
    -------------------------------------------------------------------------- */
 

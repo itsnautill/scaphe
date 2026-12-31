@@ -8,6 +8,7 @@
   const FOCUS_DELAY = 60;
 
   let visible = $state(false);
+  let leaving = $state(false);
   let text = $state('');
   let pos = $state({ left: 0, top: 0 });
   let tipEl = $state<HTMLDivElement | null>(null);
@@ -15,6 +16,7 @@
   let owner: HTMLElement | null = null;
   let savedTitles = new WeakMap<HTMLElement, string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   function clearTimer() {
     if (timer !== null) {
@@ -55,8 +57,15 @@
       if (restore) restoreTitle(owner);
       owner = null;
     }
+    if (!visible) return;
     visible = false;
-    text = '';
+    leaving = true;
+    if (leaveTimer !== null) clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => {
+      leaveTimer = null;
+      leaving = false;
+      if (!visible) text = '';
+    }, 140);
   }
 
   async function show(el: HTMLElement) {
@@ -71,6 +80,11 @@
       savedTitles.set(el, value);
       el.removeAttribute('title');
     }
+    if (leaveTimer !== null) {
+      clearTimeout(leaveTimer);
+      leaveTimer = null;
+    }
+    leaving = false;
     owner = el;
     text = value.trim();
     pos = { left: -9999, top: -9999 };
@@ -167,6 +181,7 @@
     observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       observer?.disconnect();
+      if (leaveTimer !== null) clearTimeout(leaveTimer);
       hide(false);
     };
   });
@@ -184,34 +199,14 @@
   onblur={() => hide(true)}
 />
 
-{#if visible}
+{#if visible || leaving}
   <div
     bind:this={tipEl}
-    class="app-tooltip"
+    class="app-tooltip ui-tooltip"
+    class:is-leaving={!visible}
     role="tooltip"
     style={`left: ${pos.left}px; top: ${pos.top}px;`}
   >
     {text}
   </div>
 {/if}
-
-<style>
-  .app-tooltip {
-    position: fixed;
-    z-index: 130;
-    max-width: 280px;
-    padding: 5px 9px;
-    background: var(--card);
-    border: 1px solid var(--menu-border);
-    border-radius: 8px;
-    box-shadow: var(--menu-shadow);
-    color: var(--text);
-    font-size: 12px;
-    line-height: 1.4;
-    text-align: left;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    pointer-events: none;
-    animation: pop-in 90ms var(--ease) both;
-  }
-</style>

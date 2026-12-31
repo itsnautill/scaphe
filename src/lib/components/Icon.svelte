@@ -67,6 +67,7 @@
   import BookOpen from 'lucide-svelte/icons/book-open';
   import CircleCheck from 'lucide-svelte/icons/circle-check';
   import Circle from 'lucide-svelte/icons/circle';
+  import CircleQuestionMark from 'lucide-svelte/icons/circle-question-mark';
   import House from 'lucide-svelte/icons/house';
   import Maximize2 from 'lucide-svelte/icons/maximize-2';
   import CornerDownRight from 'lucide-svelte/icons/corner-down-right';
@@ -171,6 +172,7 @@
     'book-open': BookOpen,
     'check-circle': CircleCheck,
     circle: Circle,
+    'circle-question-mark': CircleQuestionMark,
     home: House,
     maximize: Maximize2,
     'corner-down-right': CornerDownRight,

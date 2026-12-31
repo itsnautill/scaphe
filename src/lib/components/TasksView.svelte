@@ -7,6 +7,7 @@
   import { t } from '$lib/i18n';
   import type { Priority, Task } from '$lib/types';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -153,6 +154,7 @@
           <button class="tab" class:active={mode === 'open'} role="tab" aria-selected={mode === 'open'} onclick={() => (mode = 'open')}>{tr('Open')} <span class="tab-count">{counts.open}</span></button>
           <button class="tab" class:active={mode === 'done'} role="tab" aria-selected={mode === 'done'} onclick={() => (mode = 'done')}>{tr('Done')} <span class="tab-count">{counts.done}</span></button>
         </div>
+        <HelpTip text={tr('Drag a task onto a free cell in Week view, or open a task to see free slots.')} />
         {#if mode === 'open' && (counts.overdue > 0 || counts.today > 0)}
           <span class="due-summary">
             {#if counts.overdue > 0}{tr('{n} overdue', { n: counts.overdue })}{/if}{#if counts.overdue > 0 && counts.today > 0} · {/if}{#if counts.today > 0}{tr('{n} due today', { n: counts.today })}{/if}
@@ -263,9 +265,6 @@
               </div>
             </section>
           {/each}
-          {#if mode === 'open'}
-            <div class="drag-hint"><Icon name="move" size={18} /> {tr('Drag a task onto a free cell in Week view, or open a task to see free slots.')}</div>
-          {/if}
         {/if}
       </div>
     </div>
@@ -273,6 +272,9 @@
 </div>
 
 <style>
+  .tasks-bar :global(.help-tip) {
+    margin-left: 4px;
+  }
   .tasks-view {
     height: 100%;
     min-height: 0;

@@ -7,6 +7,7 @@
   import { t } from '$lib/i18n';
   import type { TimetableView } from '$lib/types';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
   import WeekBoard from './WeekBoard.svelte';
   import DayTimeline from './DayTimeline.svelte';
   import MonthView from './MonthView.svelte';
@@ -382,9 +383,9 @@
     {#if isWeekLike && tasksOpen}
       <aside class="tasks-panel" aria-label={tr('Tasks to plan')}>
         <div class="tasks-panel-head">
-          <div>
+          <div class="heading-line">
             <h2>{tr('Tasks')}</h2>
-            <p class="hint">{tr('Drag onto a cell, or use a free slot.')}</p>
+            <HelpTip text={tr('Drag a task onto a cell, or open it and use a free slot.')} />
           </div>
           <button class="btn icon sm ghost" onclick={() => { tasksOpen = false; planOpenTaskId = null; }} title={tr('Close tasks panel')} aria-label={tr('Close tasks panel')}><Icon name="x" size={18} /></button>
         </div>
@@ -637,6 +638,11 @@
   .tool-spacer {
     flex: 1 1 4px;
     min-width: 0;
+  }
+  .heading-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .more-wrap {
     position: relative;

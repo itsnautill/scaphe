@@ -6,6 +6,7 @@
   import type { Subject, SubjectLink } from '$lib/types';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -148,9 +149,11 @@
   </div>
 
   <div class="field">
-    <label for="se-bring">{tr('What to bring')}</label>
+    <div class="field-label-row">
+      <label class="field-label" for="se-bring">{tr('What to bring')}</label>
+      <HelpTip text={tr('Separate items with commas. They appear in reminders and in “Pack for tomorrow”.')} />
+    </div>
     <input id="se-bring" class="input" bind:value={bringText} placeholder={tr('Calculator, Ruler, Notebook')} />
-    <span class="hint">{tr('Separate items with commas. They appear in reminders and in “Pack for tomorrow”.')}</span>
   </div>
 
   <div class="field">
@@ -173,11 +176,14 @@
 
   <div class="field">
     <div class="row between">
-      <label>{tr('Links')}</label>
+      <span class="field-label-row">
+        <span class="field-label">{tr('Links')}</span>
+        <HelpTip text={tr('Add a website, quiz or document link for this subject.')} />
+      </span>
       <button class="btn xs ghost" onclick={addLink}><Icon name="plus" size={18} /> {tr('Add link')}</button>
     </div>
     {#if links.length === 0}
-      <span class="hint">{tr('Add a website, quiz or document link for this subject.')}</span>
+      <span class="hint">{tr('No links yet.')}</span>
     {:else}
       <div class="link-editor">
         {#each links as link (link.id)}
@@ -190,10 +196,6 @@
       </div>
     {/if}
   </div>
-
-  {#if subjectId}
-    <p class="hint">{tr('Changes to name, color, icon, teacher, room, notes, links and what to bring show on every class of this subject. One class can still override its room or teacher.')}</p>
-  {/if}
 
   {#if error}<div class="error-text" role="alert">{error}</div>{/if}
 
@@ -272,6 +274,12 @@
   }
   .swatch.active {
     border-color: var(--text);
+  }
+  .field-label-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
   }
   .icon-grid {
     display: flex;

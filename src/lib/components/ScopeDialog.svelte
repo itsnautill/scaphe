@@ -3,6 +3,7 @@
   import type { Scope } from '$lib/state.svelte';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -35,7 +36,7 @@
     <div class="dialog narrow" role="alertdialog" aria-modal="true" aria-label={tr(app.scopePrompt.title)} onpointerdown={(e) => e.stopPropagation()}>
       <div class="dialog-head">
         <div class="stack tight">
-          <span class="section-title">{tr('Apply change')}</span>
+          <span class="section-title title-line">{tr('Apply change')}<HelpTip text={`${tr('Tip: press')} 1, 2 ${tr('or')} 3. ${tr('You can always undo with Ctrl+Z.')}`} /></span>
           <h2>{tr(app.scopePrompt.title)}</h2>
           <p class="hint">{tr(app.scopePrompt.detail)}</p>
         </div>
@@ -54,7 +55,6 @@
             </button>
           {/each}
         </div>
-        <p class="hint scope-foot">{tr('Tip: press')} <span class="kbd">1</span>, <span class="kbd">2</span> {tr('or')} <span class="kbd">3</span>. {tr('You can always undo with Ctrl+Z.')}</p>
       </div>
       <div class="dialog-foot">
         <button class="btn sm ghost" onclick={() => (app.scopePrompt = null)}>{tr('Cancel')}</button>
@@ -64,6 +64,11 @@
 {/if}
 
 <style>
+  .title-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
   .scope-options {
     display: flex;
     flex-direction: column;
@@ -112,12 +117,5 @@
     font-size: 12px;
     line-height: 1.35;
     color: var(--ink-3);
-  }
-  .scope-foot {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
   }
 </style>

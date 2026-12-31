@@ -3,6 +3,7 @@
   import type { Motivation } from '$lib/types';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -28,14 +29,16 @@
 </script>
 
 <div class="motivation-editor">
-  <div class="seg" role="tablist" aria-label={tr('Motivation set')}>
-    {#each tabs as tab (tab.key)}
-      <button class:active={set === tab.key} role="tab" aria-selected={set === tab.key} onclick={() => (set = tab.key)}>
-        {tr(tab.label)} <span class="tab-count">{app.data.motivation[tab.key].filter((l) => l.enabled).length}</span>
-      </button>
-    {/each}
+  <div class="motivation-head">
+    <div class="seg" role="tablist" aria-label={tr('Motivation set')}>
+      {#each tabs as tab (tab.key)}
+        <button class:active={set === tab.key} role="tab" aria-selected={set === tab.key} onclick={() => (set = tab.key)}>
+          {tr(tab.label)} <span class="tab-count">{app.data.motivation[tab.key].filter((l) => l.enabled).length}</span>
+        </button>
+      {/each}
+    </div>
+    <HelpTip text={`${tr(activeTab.hint)} ${tr('Edit a line by clicking it and typing. Press Enter to keep the change. Turn a line off to keep it for later.')} ${tr('Lines change every {m} min.', { m: app.data.settings.motivationIntervalMinutes })}`} />
   </div>
-  <p class="hint">{tr(activeTab.hint)} {tr('{n} lines turned on. Lines change every {m} min. Keep them calm and specific.', { n: enabledCount, m: app.data.settings.motivationIntervalMinutes })}</p>
 
   <div class="line-list">
     {#each lines as line (line.id)}
@@ -62,7 +65,6 @@
     <input class="input sm" placeholder={tr('Add a calm, short line…')} bind:value={newText} maxlength="140" onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addLine(); } }} aria-label={tr('New motivation line')} />
     <button class="btn sm soft" onclick={addLine} disabled={!newText.trim()}><Icon name="plus" size={18} /> {tr('Add')}</button>
   </div>
-  <p class="hint">{tr('Edit a line by clicking it and typing. Press Enter to keep the change. Turn a line off to keep it for later.')}</p>
 </div>
 
 <style>
@@ -70,6 +72,12 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+  .motivation-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .tab-count {
     font-size: 12px;

@@ -7,6 +7,7 @@
   import { aiErrorMessage, parseAiTimetableReply } from '$lib/ai-import';
   import { validateTimetableImportDraft, type TimetableImportDraft } from '$lib/timetable-import';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
   import Modal from './Modal.svelte';
   import TimetableImportPreview from './TimetableImportPreview.svelte';
 
@@ -147,13 +148,16 @@
         </div>
       {/if}
 
-      <div class="mode-seg seg" role="tablist" aria-label={tr('Timetable input')}>
-        <button class:active={mode === 'text'} role="tab" aria-selected={mode === 'text'} onclick={() => { mode = 'text'; error = ''; }}>
-          <Icon name="file" size={18} /> {tr('Paste text')}
-        </button>
-        <button class:active={mode === 'image'} role="tab" aria-selected={mode === 'image'} onclick={() => { mode = 'image'; error = ''; }}>
-          <Icon name="image" size={18} /> {tr('Photo or screenshot')}
-        </button>
+      <div class="mode-row">
+        <div class="mode-seg seg" role="tablist" aria-label={tr('Timetable input')}>
+          <button class:active={mode === 'text'} role="tab" aria-selected={mode === 'text'} onclick={() => { mode = 'text'; error = ''; }}>
+            <Icon name="file" size={18} /> {tr('Paste text')}
+          </button>
+          <button class:active={mode === 'image'} role="tab" aria-selected={mode === 'image'} onclick={() => { mode = 'image'; error = ''; }}>
+            <Icon name="image" size={18} /> {tr('Photo or screenshot')}
+          </button>
+        </div>
+        <HelpTip text={tr('The AI is asked to return only what it can read: days, period times, subjects and lessons. It must not invent missing lessons or times. You can edit everything in the next step.')} />
       </div>
 
       {#if mode === 'text'}
@@ -186,11 +190,11 @@
       {/if}
 
       {#if error}<div class="error-text" role="alert">{error}</div>{/if}
-      <p class="hint">{tr('The AI is asked to return only what it can read: days, period times, subjects and lessons. It must not invent missing lessons or times. You can edit everything in the next step.')}</p>
     </div>
 
     {#snippet footer()}
-      <span class="hint grow">{tr('Replaces only the active term timetable. A backup is made first.')}</span>
+      <span class="grow"></span>
+      <HelpTip text={tr('Replaces only the active term timetable. A backup is made first.')} />
       <button class="btn sm ghost" onclick={() => app.closeModal()} disabled={busy}>{tr('Cancel')}</button>
       <button class="btn sm primary" onclick={readTimetable} disabled={busy || hasKey === false}>
         <Icon name={busy ? 'clock' : 'sparkles'} size={18} /> {busy ? tr('Reading timetable…') : tr('Read timetable')}
@@ -205,6 +209,12 @@
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+  }
+  .mode-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
   .provider-row {
     display: flex;

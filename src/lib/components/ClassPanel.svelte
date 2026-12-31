@@ -9,6 +9,7 @@
   import type { CalendarChange, Occurrence, WeekType } from '$lib/types';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
+  import HelpTip from './HelpTip.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
@@ -158,7 +159,7 @@
 
     <section class="stack tight">
       <div class="row between">
-        <span class="section-title">{tr('Room and teacher')}</span>
+        <span class="section-title title-line">{tr('Room and teacher')}<HelpTip text={tr('When you change the room or teacher you will be asked: only this date, from this date on, or every week.')} /></span>
         <button class="btn xs ghost" onclick={() => app.openSubjectEditor(subject!.id)} title={tr('Open this subject in Settings')}><Icon name="edit" size={18} /> {tr('Subject')}</button>
       </div>
       <div class="field">
@@ -175,7 +176,6 @@
           <button class="btn sm" disabled={!canEditDetails() || teacherDraft.trim() === occ.teacher} onclick={() => app.requestTeacherChange(occ!, teacherDraft)} title={tr('Substitute teacher for this date, from this date on, or every week')}>{tr('Change…')}</button>
         </div>
       </div>
-      {#if canEditDetails()}<span class="hint">{tr('You will be asked: only this date, from this date on, or every week.')}</span>{/if}
 
       {#if app.activeTerm.weekMode === 'ab' && occ.source === 'base' && slot}
         <div class="field">
@@ -210,12 +210,11 @@
 
     <section class="stack tight">
       <div class="row between">
-        <span class="section-title">{tr('Lesson note')}</span>
+        <span class="section-title title-line">{tr('Lesson note')}<HelpTip text={tr('Shown on the class block in the timetable.')} /></span>
         {#if noteSaved}<span class="chip ok" style="min-height: 24px; height: auto; font-size: 12px; padding: 2px 8px;">{tr('Saved')}</span>{/if}
       </div>
       <textarea class="textarea note-area" rows="3" bind:value={noteDraft} placeholder={tr('Test next week, bring calculator…')} oninput={() => (noteSaved = false)} aria-label={tr('Lesson note')}></textarea>
-      <div class="row between">
-        <span class="hint">{tr('Shown on the class block in the timetable.')}</span>
+      <div class="row end">
         <button class="btn sm soft" onclick={saveNote}><Icon name="check" size={18} /> {tr('Save note')}</button>
       </div>
     </section>
@@ -274,6 +273,11 @@
 {/if}
 
 <style>
+  .title-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
   .class-heading {
     display: flex;
     align-items: flex-start;
