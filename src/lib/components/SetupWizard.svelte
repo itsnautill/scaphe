@@ -1,11 +1,16 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { invoke } from '@tauri-apps/api/core';
   import { app } from '$lib/state.svelte';
   import { DAY_SHORT, todayISO, uid } from '$lib/date';
   import { SUBJECT_COLORS, createEmptyState, starterSubjects } from '$lib/sample';
   import { subjectColor } from '$lib/colors';
+  import { isTauri } from '$lib/platform';
+  import { applyTimetableImport, parseFlipBoard, validateTimetableImportDraft, type TimetableImportDraft } from '$lib/timetable-import';
   import { t } from '$lib/i18n';
   import type { ClassSlot, Lang, Subject, ThemeMode, WeekType, Weekday } from '$lib/types';
   import Icon from './Icon.svelte';
+  import TimetableImportPreview from './TimetableImportPreview.svelte';
 
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
   const base = createEmptyState(todayISO());
@@ -14,6 +19,62 @@
   let step = $state<0 | 1 | 2 | 3>(0);
   let busy = $state(false);
   let error = $state('');
+
+  // Flip import is offered only when Flip's board.json exists on this PC.
+  let flipAvailable = $state(false);
+  let flipBoardText = $state<string | null>(null);
+  let flipDraft = $state<TimetableImportDraft | null>(null);
+  let busyFlip = $state(false);
+  let flipError = $state('');
+
+  onMount(() => {
+    if (!isTauri()) return;
+    void invoke<string | null>('read_flip_board')
+      .then((text) => { flipBoardText = text; flipAvailable = text !== null; })
+      .catch(() => undefined);
+  });
+
+  async function openFlipImport() {
+    if (!flipAvailable || busyFlip) return;
+    busyFlip = true;
+    flipError = '';
+    try {
+      let text = flipBoardText;
+      if (text === null) {
+        text = await invoke<string | null>('read_flip_board').catch(() => null);
+        flipBoardText = text;
+        flipAvailable = text !== null;
+      }
+      if (text === null) return;
+      flipDraft = parseFlipBoard(text, 'board.json');
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : '';
+      app.notify(`Could not import this Flip timetable. ${detail}`.trim());
+    } finally {
+      busyFlip = false;
+    }
+  }
+
+  function applyFlipImport(draft: TimetableImportDraft) {
+    const invalid = validateTimetableImportDraft(draft);
+    if (invalid) { flipError = invalid; return; }
+    const imported = createEmptyState(todayISO(), app.lang);
+    applyTimetableImport(imported, draft);
+    app.completeSetup(imported);
+    app.notify(tr('Timetable imported. Other data was kept.'));
+  }
+
+  function cancelFlipImport() {
+    if (busyFlip) return;
+    flipDraft = null;
+    flipError = '';
+  }
+
+  function skipSetup() {
+    const empty = createEmptyState(todayISO(), app.lang);
+    app.completeSetup(empty);
+    app.notify(tr('Setup skipped. You can add your timetable later in Settings.'));
+  }
 
   // Step 1: term and preferences.
   let termName = $state(base.terms[0].name);
@@ -185,6 +246,12 @@
             <button class="btn primary big" onclick={() => (step = 1)}><Icon name="arrow-right" size={18} /> {tr('Set up my timetable')}</button>
             <button class="btn soft big" onclick={trySample} disabled={busy}><Icon name="sparkles" size={18} /> {busy ? tr('Loading sample…') : tr('Try the sample timetable')}</button>
           </div>
+          <div class="welcome-links">
+            {#if flipAvailable}
+              <button class="text-link" onclick={openFlipImport} disabled={busyFlip}>{tr('Import from Flip')}</button>
+            {/if}
+            <button class="text-link" onclick={skipSetup}>{tr('Skip setup')}</button>
+          </div>
           <div class="seg welcome-lang" role="group" aria-label={tr('Language')}>
             <button class={app.lang === 'en' ? 'active' : ''} onclick={() => switchLang('en')} aria-pressed={app.lang === 'en'}>English</button>
             <button class={app.lang === 'vi' ? 'active' : ''} onclick={() => switchLang('vi')} aria-pressed={app.lang === 'vi'}>Tiếng Việt</button>
@@ -350,6 +417,18 @@
   </div>
 </div>
 
+{#if flipDraft}
+  <div class="welcome-import">
+    <TimetableImportPreview
+      draft={flipDraft}
+      busy={busyFlip}
+      error={flipError}
+      oncancel={cancelFlipImport}
+      onimport={applyFlipImport}
+    />
+  </div>
+{/if}
+
 <style>
   .wizard-shell {
     position: fixed;
@@ -443,13 +522,14 @@
     padding: 6px 4px 2px;
   }
   .welcome-art {
-    position: relative;
-    width: 190px;
-    height: 96px;
-    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 92px;
+    margin-bottom: 6px;
   }
   .art-card {
-    position: absolute;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -460,39 +540,29 @@
     color: var(--ink-2);
   }
   .art-a {
-    left: 48px;
-    top: 8px;
-    width: 94px;
-    height: 80px;
+    width: 84px;
+    height: 84px;
     background: transparent;
     border: 0;
     box-shadow: none;
-    transform: none;
-    z-index: 2;
   }
   .art-icon {
-    width: 94px;
-    height: 80px;
+    width: 84px;
+    height: 84px;
     object-fit: contain;
     image-rendering: auto;
     user-select: none;
   }
   .art-b {
-    left: 8px;
-    top: 28px;
-    width: 62px;
-    height: 58px;
+    width: 54px;
+    height: 50px;
     background: var(--surface);
-    transform: rotate(-11deg);
   }
   .art-c {
-    right: 6px;
-    top: 26px;
-    width: 62px;
-    height: 58px;
+    width: 54px;
+    height: 50px;
     background: var(--warn-soft);
     color: var(--warn);
-    transform: rotate(9deg);
   }
   .welcome h1 {
     font-size: clamp(23px, 3.4vw, 31px);
@@ -546,6 +616,35 @@
     flex-wrap: wrap;
     gap: 9px;
     margin-top: 4px;
+  }
+  .welcome-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 2px;
+  }
+  .text-link {
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .text-link:hover {
+    color: var(--text);
+  }
+  .text-link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .welcome-import :global(.overlay-backdrop) {
+    z-index: 320;
   }
   .btn.big {
     height: 42px;

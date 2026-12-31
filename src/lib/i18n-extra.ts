@@ -633,6 +633,8 @@ export const EXTRA_VI: Record<string, string> = {
   'Automatically release WebView resources after Scaphe has remained minimized to the system tray for a specified amount of time.': 'Tự động giải phóng tài nguyên WebView sau khi Scaphe thu nhỏ về khay hệ thống trong một khoảng thời gian nhất định.',
   'Never': 'Không bao giờ',
   'Import from Flip': 'Nhập từ Flip',
+  'Skip setup': 'Bỏ qua thiết lập',
+  'Setup skipped. You can add your timetable later in Settings.': 'Đã bỏ qua thiết lập. Bạn có thể thêm thời khóa biểu sau trong Cài đặt.',
   'Review timetable import': 'Xem lại thời khóa biểu đã nhập',
   'Check the imported days, periods and subjects before replacing your timetable.': 'Kiểm tra ngày, tiết và môn trước khi thay thế thời khóa biểu.',
   'This replaces the timetable for {term}.': 'Thao tác này thay thế thời khóa biểu của {term}.',
