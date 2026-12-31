@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-window-effect="solid">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%sveltekit.assets%/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Scaphe</title>
+    <style>
+      /* Critical first-paint styles: match the app background and boot view
+         before the stylesheet and app bundles arrive, so there is no white frame. */
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #111318;
+        color: #e9ecf3;
+        color-scheme: dark;
+        overflow: hidden;
+      }
+      #boot-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: #111318;
+        color: #e9ecf3;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #boot-screen .boot-mark {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 5px;
+        object-fit: contain;
+      }
+      #boot-screen .boot-name {
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      #boot-screen .boot-sub {
+        font-size: 13px;
+        color: #8d95a8;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div id="boot-screen" role="status" aria-live="polite">
+      <img class="boot-mark" src="%sveltekit.assets%/scaphe-boot.png" alt="" aria-hidden="true" width="52" height="52" />
+      <div class="boot-name">Scaphe</div>
+      <div class="boot-sub">Opening your study planner…</div>
+    </div>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
