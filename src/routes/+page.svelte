@@ -12,6 +12,7 @@
   import Icon from '$lib/components/Icon.svelte';
   import TextContextMenu from '$lib/components/TextContextMenu.svelte';
   import DropdownLayer from '$lib/components/DropdownLayer.svelte';
+  import TooltipLayer from '$lib/components/TooltipLayer.svelte';
 
   type ViewLoader = () => Promise<{ default: Component<any> }>;
   type SecondaryView = Exclude<ViewName, 'week'>;
@@ -308,6 +309,7 @@
 <PrintSheet />
 <TextContextMenu />
 <DropdownLayer />
+<TooltipLayer />
 
 <style>
   .content.focus-content {
