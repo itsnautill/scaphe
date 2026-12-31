@@ -1,3 +1,4 @@
+mod ai;
 mod reminders;
 
 use std::{
@@ -796,6 +797,49 @@ fn set_webview_idle_timeout(rt: State<'_, RuntimeCtl>, minutes: i64) {
 }
 
 #[tauri::command]
+fn ai_key_status() -> bool {
+    ai::has_key()
+}
+
+#[tauri::command]
+fn ai_save_key(key: String) -> Result<(), ai::AiError> {
+    ai::save_key(&key)
+}
+
+#[tauri::command]
+fn ai_clear_key() -> Result<(), ai::AiError> {
+    ai::clear_key()
+}
+
+#[tauri::command]
+async fn ai_test_connection(base_url: String, model: String) -> Result<(), ai::AiError> {
+    tauri::async_runtime::spawn_blocking(move || ai::test_connection(&base_url, &model))
+        .await
+        .map_err(|_| ai::AiError::new("server", "The test could not run. Try again."))?
+}
+
+#[tauri::command]
+async fn ai_import_timetable(
+    base_url: String,
+    model: String,
+    text: Option<String>,
+    image_base64: Option<String>,
+    image_mime: Option<String>,
+) -> Result<String, ai::AiError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        ai::import_timetable(
+            &base_url,
+            &model,
+            text.as_deref(),
+            image_base64.as_deref(),
+            image_mime.as_deref(),
+        )
+    })
+    .await
+    .map_err(|_| ai::AiError::new("server", "The import could not run. Try again."))?
+}
+
+#[tauri::command]
 fn test_notification(app: AppHandle) -> Result<(), String> {
     app.notification()
         .builder()
@@ -1569,6 +1613,11 @@ pub fn run() {
             create_backup,
             restore_backup,
             test_notification,
+            ai_key_status,
+            ai_save_key,
+            ai_clear_key,
+            ai_test_connection,
+            ai_import_timetable,
             write_text_file,
             write_binary_file,
             read_text_file,

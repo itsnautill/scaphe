@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { app } from '$lib/state.svelte';
   import { DAY_SHORT } from '$lib/date';
-  import { importTimetableSummary, type TimetableImportDraft } from '$lib/timetable-import';
+  import type { TimetableImportDraft } from '$lib/timetable-import';
   import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
@@ -19,8 +19,14 @@
 
   let periods = $state(untrack(() => draft.periods.map((p) => ({ ...p }))));
   let subjects = $state(untrack(() => draft.subjects.map((s) => ({ ...s }))));
-  let lessons = $derived(importTimetableSummary(draft).lessons);
+  let cells = $state(untrack(() => draft.cells.map((c) => ({ ...c }))));
+  let lessons = $derived(cells.length);
   let skipped = $derived(draft.skippedCells + draft.skippedBreakCells);
+
+  function removeCell(index: number) {
+    if (busy) return;
+    cells.splice(index, 1);
+  }
   let subjectFor = (id: string) => subjects.find((subject) => subject.sourceId === id);
   let periodFor = (id: string) => periods.find((period) => period.sourceId === id);
 
@@ -40,7 +46,12 @@
 
   function commit() {
     if (busy) return;
-    void onimport({ ...draft, periods: periods.map((p) => ({ ...p })), subjects: subjects.map((s) => ({ ...s })) });
+    void onimport({
+      ...draft,
+      periods: periods.map((p) => ({ ...p })),
+      subjects: subjects.map((s) => ({ ...s })),
+      cells: cells.map((c) => ({ ...c }))
+    });
   }
 </script>
 
@@ -132,16 +143,21 @@
     <section class="preview-section lessons-section" aria-labelledby="lessons-heading">
       <div class="section-head">
         <h3 id="lessons-heading">{tr('Lessons')}</h3>
-        <span class="hint">{tr('Day · period · subject · room')}</span>
+        <span class="hint">{tr('Change the subject or remove a lesson before importing.')}</span>
       </div>
-      {#if draft.cells.length}
+      {#if cells.length}
         <div class="lesson-list" role="table" aria-label={tr('Lessons to import')}>
-          {#each draft.cells as cell, i (`${cell.day}-${cell.periodId}-${i}`)}
+          {#each cells as cell, i (`${cell.day}-${cell.periodId}-${i}`)}
             <div class="lesson-row" role="row">
               <span class="lesson-day" role="cell">{cell.day}</span>
               <span class="lesson-period" role="cell">{periodFor(cell.periodId)?.label ?? tr('Period')} · {periodFor(cell.periodId)?.start ?? '—'}–{periodFor(cell.periodId)?.end ?? '—'}</span>
-              <span class="lesson-subject" role="cell">{subjectFor(cell.subjectId)?.name || tr('Unnamed subject')}</span>
+              <select class="select sm lesson-select" bind:value={cell.subjectId} aria-label={tr('Subject')} disabled={busy}>
+                {#each subjects as subject (subject.sourceId)}
+                  <option value={subject.sourceId}>{subject.name || tr('Unnamed subject')}</option>
+                {/each}
+              </select>
               <span class="lesson-room" role="cell">{subjectFor(cell.subjectId)?.room || '—'}</span>
+              <button class="btn icon xs ghost lesson-remove" onclick={() => removeCell(i)} disabled={busy} aria-label={tr('Remove lesson')} title={tr('Remove lesson')}><Icon name="x" size={18} /></button>
             </div>
           {/each}
         </div>
@@ -198,7 +214,9 @@
   .subject-name { flex: 1 1 180px; }
   .subject-room { flex: 0 1 150px; }
   .lesson-list { display: grid; max-height: 170px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
-  .lesson-row { display: grid; grid-template-columns: 48px minmax(145px, 1fr) minmax(110px, 1.2fr) minmax(70px, .6fr); gap: 8px; align-items: center; min-height: 31px; padding: 5px 9px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 11.5px; }
+  .lesson-row { display: grid; grid-template-columns: 40px minmax(130px, 1fr) minmax(110px, 1.2fr) minmax(60px, .5fr) 28px; gap: 6px; align-items: center; min-height: 36px; padding: 4px 6px 4px 9px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 11.5px; }
+  .lesson-select { min-height: 28px; height: 28px; padding: 0 6px; font-size: 11.5px; min-width: 0; width: 100%; }
+  .lesson-remove { width: 28px; height: 28px; min-height: 28px; flex: 0 0 28px; }
   .lesson-row:last-child { border-bottom: 0; }
   .lesson-day { color: var(--ink-3); font-weight: 600; }
   .lesson-period { color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -212,7 +230,7 @@
     .period-label { flex-basis: calc(100% - 36px); }
     .period-row .row-number { align-self: end; margin-bottom: 8px; }
     .break-chip { margin-left: 30px; }
-    .lesson-row { grid-template-columns: 38px minmax(100px, 1fr) minmax(85px, 1fr); }
+    .lesson-row { grid-template-columns: 34px minmax(95px, 1fr) minmax(95px, 1fr) 28px; }
     .lesson-room { display: none; }
   }
 </style>

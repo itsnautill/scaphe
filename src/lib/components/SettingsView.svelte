@@ -1,5 +1,9 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { invoke } from '@tauri-apps/api/core';
   import { app, IDLE_TIMEOUT_OPTIONS } from '$lib/state.svelte';
+  import { isTauri } from '$lib/platform';
+  import { AI_DEFAULT_BASE_URL, AI_DEFAULT_MODEL, aiErrorMessage } from '$lib/ai-import';
   import type { SettingsTab } from '$lib/state.svelte';
   import { DAY_NAMES, addDays, clamp, fmtBytes, todayISO, uid } from '$lib/date';
   import { exportClassesCSV, exportStateJSON, exportTimetableICS } from '$lib/io';
@@ -248,6 +252,73 @@
     try { await fn(); }
     catch (err) { app.notify('Export failed: ' + String(err)); }
     finally { exporting = false; }
+  }
+
+  // ---------------- AI import settings ----------------
+  let apiKeyDraft = $state('');
+  let keyStatus = $state(false);
+  let keyBusy = $state(false);
+  let testing = $state(false);
+  let testMessage = $state('');
+  let testOk = $state(false);
+
+  async function refreshKeyStatus(): Promise<void> {
+    if (!isTauri()) { keyStatus = false; return; }
+    try { keyStatus = await invoke<boolean>('ai_key_status'); } catch { keyStatus = false; }
+  }
+  onMount(() => { void refreshKeyStatus(); });
+
+  async function saveAiKey(): Promise<void> {
+    const key = apiKeyDraft.trim();
+    if (!key || keyBusy) return;
+    if (!isTauri()) { app.notify('AI import works in the Windows app.'); return; }
+    keyBusy = true;
+    testMessage = '';
+    testOk = false;
+    try {
+      await invoke('ai_save_key', { key });
+      apiKeyDraft = '';
+      await refreshKeyStatus();
+      app.notify('API key saved in Windows Credential Manager.');
+    } catch (err) {
+      app.notify('Could not save the key: ' + aiErrorMessage(err));
+    } finally {
+      keyBusy = false;
+    }
+  }
+
+  async function clearAiKey(): Promise<void> {
+    if (keyBusy || !isTauri()) return;
+    keyBusy = true;
+    testMessage = '';
+    testOk = false;
+    try {
+      await invoke('ai_clear_key');
+      await refreshKeyStatus();
+      app.notify('API key removed from Windows Credential Manager.');
+    } catch (err) {
+      app.notify('Could not remove the key: ' + aiErrorMessage(err));
+    } finally {
+      keyBusy = false;
+    }
+  }
+
+  async function testAiConnection(): Promise<void> {
+    if (testing || keyBusy) return;
+    if (!isTauri()) { testOk = false; testMessage = 'AI import works in the Windows app.'; return; }
+    testing = true;
+    testMessage = '';
+    testOk = false;
+    try {
+      await invoke('ai_test_connection', { baseUrl: s.aiBaseUrl, model: s.aiModel });
+      testOk = true;
+      testMessage = 'Connection works.';
+    } catch (err) {
+      testOk = false;
+      testMessage = aiErrorMessage(err);
+    } finally {
+      testing = false;
+    }
   }
 
   const viewOptions: { id: TimetableView; label: string }[] = [
@@ -852,6 +923,79 @@
         </section>
         {/if}
  
+        <!-- AI IMPORT -->
+        {#if app.settingsTab === 'aiImport'}
+        <section class="settings-section">
+          <div class="section-head">
+            <div class="section-titles">
+              <h3>{tr('AI provider')}</h3>
+              <p class="hint">{tr('Used only when you run Import with AI from the timetable menu. Nothing is sent until then.')}</p>
+            </div>
+          </div>
+          <div class="pref-rows">
+            <div class="pref-row">
+              <div class="pref-label">
+                <label class="pref-name" for="pref-ai-base">{tr('Base URL')}</label>
+                <span class="hint">{tr('OpenAI-compatible address of your provider.')}</span>
+              </div>
+              <input
+                id="pref-ai-base"
+                class="input sm pref-control"
+                value={s.aiBaseUrl}
+                placeholder={AI_DEFAULT_BASE_URL}
+                spellcheck="false"
+                onchange={(e) => app.updateSettings({ aiBaseUrl: e.currentTarget.value.trim() || AI_DEFAULT_BASE_URL })}
+              />
+            </div>
+            <div class="pref-row">
+              <div class="pref-label">
+                <label class="pref-name" for="pref-ai-model">{tr('Model')}</label>
+                <span class="hint">{tr('Model name your provider offers.')}</span>
+              </div>
+              <input
+                id="pref-ai-model"
+                class="input sm pref-control"
+                value={s.aiModel}
+                placeholder={AI_DEFAULT_MODEL}
+                spellcheck="false"
+                onchange={(e) => app.updateSettings({ aiModel: e.currentTarget.value.trim() || AI_DEFAULT_MODEL })}
+              />
+            </div>
+            <div class="pref-row hotkey-pref">
+              <div class="pref-label">
+                <label class="pref-name" for="pref-ai-key">{tr('API key')}</label>
+                <span class="hint">{tr('Saved in Windows Credential Manager. It is never shown, logged or exported.')}</span>
+              </div>
+              <div class="ai-key-control">
+                <div class="input-group hotkey-row">
+                  <input
+                    id="pref-ai-key"
+                    class="input sm"
+                    type="password"
+                    bind:value={apiKeyDraft}
+                    placeholder={keyStatus ? tr('Saved — type to replace') : tr('Paste your API key')}
+                    autocomplete="off"
+                    spellcheck="false"
+                    onkeydown={(e) => { if (e.key === 'Enter') void saveAiKey(); }}
+                  />
+                  <button class="btn sm soft" onclick={() => void saveAiKey()} disabled={keyBusy || !apiKeyDraft.trim()}><Icon name="check" size={18} /> {tr('Save key')}</button>
+                  {#if keyStatus}<button class="btn sm ghost" onclick={() => void clearAiKey()} disabled={keyBusy}>{tr('Remove')}</button>{/if}
+                </div>
+                <span class="hint">{keyStatus ? tr('A key is saved.') : tr('No key saved yet.')}</span>
+              </div>
+            </div>
+            <div class="pref-row">
+              <div class="pref-label">
+                <span class="pref-name">{tr('Connection')}</span>
+                <span class="hint" class:ok-text={testOk} role="status">{testMessage || tr('Check the address, model and saved key.')}</span>
+              </div>
+              <button class="btn sm" onclick={() => void testAiConnection()} disabled={testing || keyBusy || !keyStatus}>{testing ? tr('Testing…') : tr('Test')}</button>
+            </div>
+          </div>
+          <p class="hint">{tr('Your API key stays in Windows Credential Manager. It is never stored with your timetable or included in backups and exports.')}</p>
+        </section>
+        {/if}
+
         <!-- DATA -->
         {#if app.settingsTab === 'data'}
         <section class="settings-section">
@@ -1294,6 +1438,14 @@
   .hotkey-row .btn {
     min-height: 40px;
     flex: 0 0 auto;
+  }
+  .ai-key-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: 0 0 380px;
+    min-width: 0;
   }
   .data-actions {
     gap: 8px;

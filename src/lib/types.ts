@@ -205,6 +205,10 @@ export interface Settings {
   defaultView: TimetableView;
   /** Minutes minimized to the tray before the WebView is destroyed. 0 means never. */
   webViewIdleTimeoutMin: number;
+  /** OpenAI-compatible base URL used only for AI timetable import. */
+  aiBaseUrl: string;
+  /** Model name used only for AI timetable import. */
+  aiModel: string;
 }
 
 /** UI state that survives WebView destruction and app restarts. */

@@ -328,6 +328,9 @@
           <button class="menu-item" role="menuitem" onclick={importFromFlip} disabled={busyFlipImport}>
             <Icon name="upload" size={18} /> {tr('Import from Flip')}
           </button>
+          <button class="menu-item" role="menuitem" onclick={() => { moreOpen = false; app.openModal('aiImport'); }}>
+            <Icon name="sparkles" size={18} /> {tr('Import with AI')}
+          </button>
           <button class="menu-item" role="menuitem" aria-expanded={exportSubOpen} onclick={() => (exportSubOpen = !exportSubOpen)} disabled={busyExport}>
             <Icon name="download" size={18} /> {busyExport ? tr('Exporting…') : tr('Export')}
             <span class="mi-chevron"><Icon name={exportSubOpen ? 'chevron-down' : 'chevron-right'} size={18} /></span>

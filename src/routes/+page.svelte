@@ -260,6 +260,10 @@
       {#await import('$lib/components/ImportModal.svelte') then { default: ImportModal }}
         <ImportModal />
       {/await}
+    {:else if app.modal === 'aiImport'}
+      {#await import('$lib/components/AiImportModal.svelte') then { default: AiImportModal }}
+        <AiImportModal />
+      {/await}
     {:else if app.modal === 'motivation'}
       {#await import('$lib/components/Modal.svelte') then { default: Modal }}
         {#await import('$lib/components/MotivationEditor.svelte') then { default: MotivationEditor }}

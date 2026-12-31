@@ -27,7 +27,7 @@ export type { SettingsTab } from './types';
 
 export type Scope = 'date' | 'from' | 'all';
 export type SavedState = 'loading' | 'saving' | 'saved' | 'error';
-export type ModalKind = 'backup' | 'motivation' | 'import' | 'shortcuts' | 'pack' | null;
+export type ModalKind = 'backup' | 'motivation' | 'import' | 'aiImport' | 'shortcuts' | 'pack' | null;
 
 export const IDLE_TIMEOUT_OPTIONS = [1, 2, 5, 10, 15, 0] as const;
 
@@ -269,6 +269,8 @@ export function hydrateState(input: unknown): AppState {
   state.settings.zoom = clamp(Number(state.settings.zoom) || 1, 0.8, 1.3);
   state.settings.motivationIntervalMinutes = clamp(Number(state.settings.motivationIntervalMinutes) || 3, 1, 30);
   state.settings.webViewIdleTimeoutMin = normalizeIdleTimeout(state.settings.webViewIdleTimeoutMin);
+  if (typeof state.settings.aiBaseUrl !== 'string' || !state.settings.aiBaseUrl.trim()) state.settings.aiBaseUrl = 'https://generativelanguage.googleapis.com/v1beta/openai/';
+  if (typeof state.settings.aiModel !== 'string' || !state.settings.aiModel.trim()) state.settings.aiModel = 'gemini-helium';
   state.mutedDate = typeof raw.mutedDate === 'string' ? raw.mutedDate : null;
   state.ui = normalizeUiState(raw.ui, state.settings.defaultView);
   state.revision = 0;
