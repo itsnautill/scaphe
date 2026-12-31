@@ -40,6 +40,7 @@ On Windows the reminder, tray, notification and autostart features work in the d
 - One automatic backup is made on the first change each day; the 21 newest automatic backups are kept.
 - Manual backups and a safety backup before every restore are kept too.
 - Backups, imports and exports are in **Settings → Data**. The timetable **•••** menu also has Export (PNG, PDF, print, JSON backup, CSV class list, ICS calendar) and Import or paste table.
+- **Settings → Data → Danger Zone** has **Reset everything**. Press the button, type `DELETE` in the field, then press the button again. It removes all current classes, subjects, tasks, focus sessions, settings and the saved AI key, and Scaphe opens the setup wizard again. It keeps a backup of the old data first. Backups are not deleted.
 
 ## Project layout
 

@@ -2139,6 +2139,50 @@ export class StudyStore {
   }
 
   /** Make a recoverable copy before a timetable-only replacement; failure aborts the import. */
+  /** Reset all current data and settings to first-run state. A backup of the old data is kept first. */
+  async resetEverything(): Promise<void> {
+    try {
+      await this.flushSave();
+      const before = this.snapshot();
+      if (isTauri()) {
+        await invoke('create_backup', { kind: 'before-reset' });
+      } else {
+        const list = this.localBackups();
+        list.unshift({ id: Date.now(), createdAt: new Date().toISOString(), day: todayISO(), kind: 'before-reset', size: before.length, json: before });
+        localStorage.setItem(BACKUP_KEY, JSON.stringify(list.slice(0, 80)));
+      }
+      const wasStartOnLogin = this.data.settings.startOnLogin;
+      const fresh = createEmptyState(todayISO(), this.lang);
+      fresh.revision = this.data.revision + 1;
+      this.data = fresh;
+      this.timerDirty = false;
+      this.timerSyncPending = false;
+      this.undoStack = [];
+      this.redoStack = [];
+      this.undoCount = 0;
+      this.redoCount = 0;
+      this.closeTransientUi();
+      this.applyUiFromData(fresh.ui);
+      if (isTauri()) {
+        void invoke('set_keep_in_tray', { keep: fresh.settings.keepInTray }).catch(() => undefined);
+        void invoke('set_webview_idle_timeout', { minutes: fresh.settings.webViewIdleTimeoutMin }).catch(() => undefined);
+        await invoke('ai_clear_key').catch(() => undefined);
+        if (wasStartOnLogin) {
+          try {
+            const mod = await import('@tauri-apps/plugin-autostart');
+            await mod.disable();
+          } catch { /* ignore */ }
+        }
+      }
+      await this.saveNow();
+      await this.loadBackups();
+      this.notify('Everything was reset. A backup of the old data was kept.');
+    } catch (err) {
+      this.notify('Could not reset: ' + String(err));
+    }
+  }
+
+  /** Make a recoverable copy before a timetable-only replacement; failure aborts the import. */
   async createTimetableImportBackup(): Promise<void> {
     await this.flushSave();
     if (this.saved === 'error' || this.data.revision !== this.lastSavedRevision) {

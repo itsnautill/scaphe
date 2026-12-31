@@ -25,6 +25,7 @@
     if (kind === 'manual') return tr('Manual');
     if (kind === 'before-restore') return tr('Before restore');
     if (kind === 'before-import') return tr('Before import');
+    if (kind === 'before-reset') return tr('Before reset');
     return kind;
   }
 

@@ -685,5 +685,15 @@ export const EXTRA_VI: Record<string, string> = {
   'AI import': 'Nhập bằng AI',
   'Configure the provider used only when you request an AI timetable import.': 'Cấu hình nhà cung cấp chỉ dùng khi bạn yêu cầu AI đọc thời khóa biểu.',
   'Data': 'Dữ liệu',
-  'Backups, imports, exports and local storage.': 'Sao lưu, nhập, xuất và lưu trữ trên thiết bị.'
+  'Backups, imports, exports and local storage.': 'Sao lưu, nhập, xuất và lưu trữ trên thiết bị.',
+  'Danger Zone': 'Vùng nguy hiểm',
+  'These actions remove your data. You cannot undo them from the undo history.': 'Các thao tác này xóa dữ liệu của bạn. Không thể hoàn tác bằng lịch sử hoàn tác.',
+  'Reset everything': 'Đặt lại tất cả',
+  'Remove all classes, subjects, tasks, focus sessions, settings and the saved AI key. Scaphe starts again from setup. A backup of the current data is made first.': 'Xóa tất cả lớp, môn, việc, phiên tập trung, cài đặt và khóa AI đã lưu. Scaphe bắt đầu lại từ thiết lập ban đầu. Dữ liệu hiện tại được sao lưu trước.',
+  'Type DELETE to turn on the Reset everything button.': 'Gõ DELETE để bật nút Đặt lại tất cả.',
+  'Press Reset everything again after you type DELETE.': 'Nhấn Đặt lại tất cả lần nữa sau khi gõ DELETE.',
+  'Resetting…': 'Đang đặt lại…',
+  'Everything was reset. A backup of the old data was kept.': 'Đã đặt lại tất cả. Bản sao lưu dữ liệu cũ được giữ lại.',
+  'Could not reset: ': 'Không thể đặt lại: ',
+  'Before reset': 'Trước khi đặt lại'
 };

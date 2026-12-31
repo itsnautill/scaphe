@@ -32,6 +32,26 @@
   let s = $derived(app.data.settings);
   const tr = (en: string, vars?: Record<string, string | number>) => t(app.lang, en, vars);
 
+  // ---------------- Danger zone ----------------
+  let resetConfirming = $state(false);
+  let resetDraft = $state('');
+  let resetting = $state(false);
+  function cancelReset() {
+    resetConfirming = false;
+    resetDraft = '';
+  }
+  async function resetEverything() {
+    if (resetDraft !== 'DELETE' || resetting) return;
+    resetting = true;
+    try {
+      await app.resetEverything();
+      resetConfirming = false;
+      resetDraft = '';
+    } finally {
+      resetting = false;
+    }
+  }
+
   const DEFAULT_ACCENT_HUE = 305;
   let accentDraft = $state(app.data.settings.accentHue ?? DEFAULT_ACCENT_HUE);
   $effect(() => {
@@ -1003,6 +1023,38 @@
             <button class="btn sm ghost" onclick={() => app.openModal('shortcuts')}><Icon name="keyboard" size={18} /> {tr('Keyboard shortcuts')}</button>
           </div>
         </section>
+        <section class="settings-section danger-zone">
+          <div class="section-head">
+            <div class="section-titles">
+              <div class="heading-line">
+                <h3>{tr('Danger Zone')}</h3>
+              </div>
+              <p class="hint">{tr('These actions remove your data. You cannot undo them from the undo history.')}</p>
+            </div>
+          </div>
+          <div class="pref-rows danger-rows">
+            <div class="pref-row danger-row">
+              <div class="pref-label">
+                <div class="label-line"><span class="pref-name">{tr('Reset everything')}</span></div>
+                <span class="hint">{tr('Remove all classes, subjects, tasks, focus sessions, settings and the saved AI key. Scaphe starts again from setup. A backup of the current data is made first.')}</span>
+              </div>
+              {#if !resetConfirming}
+                <button class="btn sm danger" onclick={() => { resetDraft = ''; resetConfirming = true; }}><Icon name="trash" size={18} /> {tr('Reset everything')}</button>
+              {/if}
+            </div>
+            {#if resetConfirming}
+              <div class="reset-confirm">
+                <label for="reset-confirm-input">{tr('Type DELETE to turn on the Reset everything button.')}</label>
+                <div class="row reset-row">
+                  <input id="reset-confirm-input" class="input sm reset-input" bind:value={resetDraft} placeholder="DELETE" spellcheck="false" autocomplete="off" disabled={resetting} />
+                  <button class="btn sm danger" onclick={resetEverything} disabled={resetDraft !== 'DELETE' || resetting}>{resetting ? tr('Resetting…') : tr('Reset everything')}</button>
+                  <button class="btn sm ghost" onclick={cancelReset} disabled={resetting}>{tr('Cancel')}</button>
+                </div>
+                <span class="hint">{tr('Press Reset everything again after you type DELETE.')}</span>
+              </div>
+            {/if}
+          </div>
+        </section>
         {/if}
       </div>
     {/if}
@@ -1436,6 +1488,36 @@
     width: 18px;
     height: 18px;
     flex: 0 0 18px;
+  }
+  .danger-zone .section-titles h3 {
+    color: var(--danger-text);
+  }
+  .danger-rows {
+    border-color: color-mix(in srgb, var(--danger-text) 32%, var(--line));
+  }
+  .danger-row .pref-name {
+    color: var(--danger-text);
+  }
+  .reset-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--line);
+  }
+  .reset-confirm label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .reset-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .reset-input {
+    width: 190px;
+    flex: 0 0 190px;
+    min-height: 40px;
   }
   .hotkey-pref {
     align-items: center;
