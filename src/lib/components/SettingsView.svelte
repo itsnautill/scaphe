@@ -1438,7 +1438,7 @@
     flex: 0 0 18px;
   }
   .hotkey-pref {
-    align-items: flex-start;
+    align-items: center;
     padding-top: 12px;
     padding-bottom: 12px;
   }
