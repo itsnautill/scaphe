@@ -187,6 +187,7 @@ export function defaultSettings(lang: Lang = 'en'): Settings {
     quickAddHotkey: 'CommandOrControl+Shift+Space',
     motivationIntervalMinutes: 3,
     defaultView: 'week',
+    startView: 'week',
     webViewIdleTimeoutMin: 5,
     aiBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
     aiModel: 'gemini-helium'

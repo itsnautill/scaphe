@@ -695,5 +695,7 @@ export const EXTRA_VI: Record<string, string> = {
   'Resetting…': 'Đang đặt lại…',
   'Everything was reset. A backup of the old data was kept.': 'Đã đặt lại tất cả. Bản sao lưu dữ liệu cũ được giữ lại.',
   'Could not reset: ': 'Không thể đặt lại: ',
-  'Before reset': 'Trước khi đặt lại'
+  'Before reset': 'Trước khi đặt lại',
+  'Start on': 'Bắt đầu tại',
+  'Timetable': 'Thời khóa biểu'
 };

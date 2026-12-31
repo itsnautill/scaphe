@@ -14,7 +14,7 @@ Built with Tauri 2 (Rust) and Svelte 5 + TypeScript. Data is stored in a local S
 - **Reminders** – Windows notifications before class show the subject, room, start time and what to bring. Global and per-subject lead time, quiet hours, mute for today, a test notification, and reminders are skipped after sleep or restart.
 - **Import and export** – PNG, PDF and print for the week; JSON backup; CSV class list; ICS calendar. Import from CSV, ICS, a pasted spreadsheet table or a Scaphe backup. Restore from automatic, manual and pre-restore backups.
 - **AI import** – Paste timetable text or add a photo or screenshot. An OpenAI-compatible provider reads it, and you check the days, periods, subjects and lessons before import. The API key is stored in Windows Credential Manager. Nothing is sent until you use it. Set the provider in **Settings → AI import**.
-- **Appearance** – Warm paper light theme and deep blue-grey dark theme. Accent hue, timetable density and default timetable view. The window always uses a solid background. “Reduce motion” follows Windows or can be set in the app.
+- **Appearance** – Warm paper light theme and deep blue-grey dark theme. Accent hue, timetable density, default timetable view and **Start on** (Timetable, Today, Tasks or Focus). A cold start always opens the Start on page and never Settings. The window always uses a solid background. “Reduce motion” follows Windows or can be set in the app.
 - **Help tips** – Small `?` icons show short tips for settings that are not obvious. Most settings and headers have no icon.
 
 Settings are grouped as **School** (Terms & bells, Subjects, Exams & holidays) and **App** (Appearance, Reminders, Focus, General, Background & Performance, AI import, Data).

@@ -19,7 +19,7 @@ import {
 import type {
   AppState, BellSchedule, CalendarChange, CellRef, ClassSlot, ContextMenuState, Exam, Holiday,
   Lang, LessonNote, Motivation, MotivationLine, Occurrence, PanelState, Period,
-  ScheduleAssignments, SearchResult, Selection, Settings, SettingsTab, Subject, Task, Term,
+  ScheduleAssignments, SearchResult, Selection, Settings, SettingsTab, StartView, Subject, Task, Term,
   TimerPhase, TimerPreset, TimerRuntime, TimetableView, UiState, ViewName, Weekday
 } from './types';
 
@@ -40,6 +40,7 @@ export function normalizeIdleTimeout(value: unknown): number {
 }
 
 const VIEW_NAMES: ViewName[] = ['today', 'week', 'tasks', 'focus', 'settings'];
+const START_VIEWS: StartView[] = ['week', 'today', 'tasks', 'focus'];
 const TIMETABLE_VIEWS: TimetableView[] = ['week', 'day', 'twoweek', 'month'];
 const SETTINGS_TABS: SettingsTab[] = ['schedule', 'subjects', 'planner', 'appearance', 'reminders', 'focus', 'general', 'performance', 'aiImport', 'data'];
 
@@ -161,6 +162,7 @@ export function hydrateState(input: unknown): AppState {
   state.setupComplete = raw.setupComplete === true;
   state.settings = { ...base.settings, ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}) };
   state.settings.language = state.settings.language === 'vi' ? 'vi' : 'en';
+  if (!START_VIEWS.includes(state.settings.startView)) state.settings.startView = 'week';
   {
     const hue = Number(state.settings.accentHue);
     state.settings.accentHue = Number.isFinite(hue) ? ((Math.round(hue) % 360) + 360) % 360 : 305;
@@ -449,7 +451,8 @@ export class StudyStore {
     this.lastSavedRevision = state.revision;
     this.timerDirty = false;
     this.timerSyncPending = false;
-    this.applyUiFromData(state.ui);
+    // Cold start always opens the selected start page (or Timetable), never Settings.
+    this.applyUiFromData(state.ui, true);
     this.ready = true;
     this.saved = 'saved';
     await this.attachListeners();
@@ -466,10 +469,12 @@ export class StudyStore {
   }
 
   /** Copy the saved UI state (view, date, panel, settings tab) into the live store. */
-  private applyUiFromData(ui: UiState | undefined): void {
+  private applyUiFromData(ui: UiState | undefined, startup = false): void {
     const current = normalizeUiState(ui, this.data.settings.defaultView);
-    this.view = current.view;
-    this.previousView = current.previousView;
+    const requestedStart = this.data.settings.startView as ViewName;
+    const startView: ViewName = START_VIEWS.includes(requestedStart as StartView) ? requestedStart : 'week';
+    this.view = startup ? startView : current.view;
+    this.previousView = startup ? 'week' : current.previousView;
     this.timetableView = current.timetableView;
     this.settingsTab = current.settingsTab;
     this.setDateInternal(current.selectedDate);

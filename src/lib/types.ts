@@ -1,4 +1,6 @@
 export type ViewName = 'today' | 'week' | 'tasks' | 'focus' | 'settings';
+/** Views that Scaphe can open at cold start. Settings is never one of them. */
+export type StartView = 'week' | 'today' | 'tasks' | 'focus';
 export type TimetableView = 'week' | 'day' | 'twoweek' | 'month';
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type Section = 'morning' | 'afternoon' | 'evening';
@@ -203,6 +205,8 @@ export interface Settings {
   quickAddHotkey: string;
   motivationIntervalMinutes: number;
   defaultView: TimetableView;
+  /** Page that opens on cold start. Never Settings. */
+  startView: StartView;
   /** Minutes minimized to the tray before the WebView is destroyed. 0 means never. */
   webViewIdleTimeoutMin: number;
   /** OpenAI-compatible base URL used only for AI timetable import. */

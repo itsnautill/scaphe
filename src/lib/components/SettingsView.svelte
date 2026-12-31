@@ -9,7 +9,7 @@
   import { exportClassesCSV, exportStateJSON, exportTimetableICS } from '$lib/io';
   import { subjectColor } from '$lib/colors';
   import { t } from '$lib/i18n';
-  import type { BellSchedule, Exam, Holiday, Period, Term, TimetableView, ToggleMode, ThemeMode, Weekday } from '$lib/types';
+  import type { BellSchedule, Exam, Holiday, Period, StartView, Term, TimetableView, ToggleMode, ThemeMode, Weekday } from '$lib/types';
   import Icon from './Icon.svelte';
   import HelpTip from './HelpTip.svelte';
   import SubjectEditor from './SubjectEditor.svelte';
@@ -352,6 +352,9 @@
 
   const viewOptions: { id: TimetableView; label: string }[] = [
     { id: 'week', label: 'Week' }, { id: 'day', label: 'Day' }, { id: 'twoweek', label: '2 weeks' }, { id: 'month', label: 'Month' }
+  ];
+  const startViewOptions: { id: StartView; label: string }[] = [
+    { id: 'week', label: 'Timetable' }, { id: 'today', label: 'Today' }, { id: 'tasks', label: 'Tasks' }, { id: 'focus', label: 'Focus' }
   ];
   const themeOptions: { id: ThemeMode; label: string }[] = [
     { id: 'system', label: 'Follow Windows' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }
@@ -790,6 +793,12 @@
               <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-view">{tr('Default timetable view')}</label></div></div>
               <select id="pref-view" class="select sm pref-control" value={s.defaultView} onchange={(e) => app.updateSettings({ defaultView: (e.currentTarget as HTMLSelectElement).value as TimetableView })}>
                 {#each viewOptions as opt (opt.id)}<option value={opt.id}>{tr(opt.label)}</option>{/each}
+              </select>
+            </div>
+            <div class="pref-row">
+              <div class="pref-label"><div class="label-line"><label class="pref-name" for="pref-start-view">{tr('Start on')}</label></div></div>
+              <select id="pref-start-view" class="select sm pref-control" value={s.startView} onchange={(e) => app.updateSettings({ startView: (e.currentTarget as HTMLSelectElement).value as StartView })}>
+                {#each startViewOptions as opt (opt.id)}<option value={opt.id}>{tr(opt.label)}</option>{/each}
               </select>
             </div>
             <div class="pref-row">
