@@ -1,4 +1,5 @@
 mod ai;
+mod clipboard;
 mod reminders;
 
 use std::{
@@ -840,6 +841,16 @@ async fn ai_import_timetable(
 }
 
 #[tauri::command]
+fn clipboard_read_text() -> Result<String, String> {
+    clipboard::read()
+}
+
+#[tauri::command]
+fn clipboard_write_text(text: String) -> Result<(), String> {
+    clipboard::write(&text)
+}
+
+#[tauri::command]
 fn test_notification(app: AppHandle) -> Result<(), String> {
     app.notification()
         .builder()
@@ -1618,6 +1629,8 @@ pub fn run() {
             ai_clear_key,
             ai_test_connection,
             ai_import_timetable,
+            clipboard_read_text,
+            clipboard_write_text,
             write_text_file,
             write_binary_file,
             read_text_file,

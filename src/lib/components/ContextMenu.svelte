@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { app } from '$lib/state.svelte';
   import { startOfWeek, weekDates, weekdayOf } from '$lib/date';
   import { getPeriodsForDate } from '$lib/timetable';
@@ -14,22 +15,76 @@
   });
   let subject = $derived(occ ? app.subject(occ.subjectId) : undefined);
 
-  let menuStyle = $derived.by(() => {
-    if (!cm) return '';
-    const w = 238;
-    const h = occ ? 390 : 260;
-    const left = Math.max(8, Math.min(cm.x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - w - 8));
-    const top = Math.max(8, Math.min(cm.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - h - 8));
-    return `left: ${left}px; top: ${top}px; width: ${w}px;`;
+  const WIDTH = 238;
+  let menuEl = $state<HTMLDivElement | null>(null);
+  let pos = $state({ left: 8, top: 8 });
+  let prevFocus: HTMLElement | null = null;
+  let openedKey = '';
+
+  // Place near the pointer, flip the side near a window edge, stay inside the window.
+  $effect(() => {
+    if (!cm) {
+      openedKey = '';
+      return;
+    }
+    const key = `${cm.x},${cm.y},${cm.occurrenceKey ?? ''},${occ ? 1 : 0}`;
+    if (key === openedKey) return;
+    openedKey = key;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    pos = {
+      left: Math.max(8, Math.min(cm.x, vw - WIDTH - 8)),
+      top: Math.max(8, Math.min(cm.y, vh - 120))
+    };
+    if (typeof document !== 'undefined') {
+      const active = document.activeElement as HTMLElement | null;
+      if (active && !active.closest('.context-menu')) prevFocus = active;
+    }
+    void tick().then(() => {
+      if (!menuEl || !cm) return;
+      const r = menuEl.getBoundingClientRect();
+      let left = cm.x;
+      let top = cm.y;
+      if (left + r.width > vw - 8) left = cm.x - r.width;
+      if (top + r.height > vh - 8) top = cm.y - r.height;
+      left = Math.max(8, Math.min(left, vw - r.width - 8));
+      top = Math.max(8, Math.min(top, vh - r.height - 8));
+      pos = { left, top };
+      focusItem(0);
+    });
   });
 
-  function close() {
+  function close(restoreFocus = true) {
+    const target = prevFocus;
+    prevFocus = null;
     app.contextMenu = null;
+    if (restoreFocus && target && document.contains(target)) {
+      requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    }
   }
 
   function run(fn: () => void) {
-    close();
+    close(false);
     fn();
+  }
+
+  function enabledItems(): HTMLButtonElement[] {
+    if (!menuEl) return [];
+    return Array.from(menuEl.querySelectorAll<HTMLButtonElement>('.menu-item:not(:disabled)'));
+  }
+
+  function focusItem(index: number) {
+    const items = enabledItems();
+    if (!items.length) return;
+    const next = ((index % items.length) + items.length) % items.length;
+    items[next].focus({ preventScroll: true });
+  }
+
+  function moveFocus(delta: number) {
+    const items = enabledItems();
+    if (!items.length) return;
+    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    focusItem((current === -1 ? 0 : current + delta + items.length) % items.length);
   }
 
   function maxPeriodsForWeek(date: string): number {
@@ -47,18 +102,53 @@
     if (!cm) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest('.context-menu')) return;
-    close();
+    close(false);
   }
 
   function onWindowKeydown(e: KeyboardEvent) {
-    if (cm && e.key === 'Escape') { e.preventDefault(); close(); }
+    if (!cm) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      e.stopPropagation();
+      moveFocus(1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      e.stopPropagation();
+      moveFocus(-1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      e.stopPropagation();
+      focusItem(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      e.stopPropagation();
+      focusItem(-1);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      close(true);
+    }
+  }
+
+  function onWindowBlur() {
+    if (cm) close(false);
   }
 </script>
 
-<svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKeydown} />
+<svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKeydown} onblur={onWindowBlur} onresize={() => cm && close(false)} />
 
 {#if cm}
-  <div class="menu context-menu" role="menu" style={menuStyle} onpointerdown={(e) => e.stopPropagation()} oncontextmenu={(e) => e.preventDefault()}>
+  <div
+    bind:this={menuEl}
+    class="menu context-menu"
+    role="menu"
+    style={`left: ${pos.left}px; top: ${pos.top}px; width: ${WIDTH}px;`}
+    onpointerdown={(e) => e.stopPropagation()}
+    oncontextmenu={(e) => e.preventDefault()}
+  >
     {#if occ && subject}
       <div class="menu-label">{subject.name}{occ.canceled ? ' · ' + (occ.changeType === 'move' ? tr('moved') : occ.changeType === 'swap' ? tr('swapped') : tr('canceled')) : ''}</div>
       <button class="menu-item" role="menuitem" onclick={() => run(() => app.openOccurrence(occ!))}><Icon name="eye" size={18} /> {tr('Open details')}<span class="shortcut">Enter</span></button>

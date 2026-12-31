@@ -87,6 +87,9 @@
   import Compass from 'lucide-svelte/icons/compass';
   import Heart from 'lucide-svelte/icons/heart';
   import Briefcase from 'lucide-svelte/icons/briefcase';
+  import Scissors from 'lucide-svelte/icons/scissors';
+  import TextSelect from 'lucide-svelte/icons/text-select';
+  import ClipboardCopy from 'lucide-svelte/icons/clipboard-copy';
 
   interface Props {
     name: string;
@@ -188,7 +191,10 @@
     star: Star,
     compass: Compass,
     heart: Heart,
-    briefcase: Briefcase
+    briefcase: Briefcase,
+    scissors: Scissors,
+    'text-select': TextSelect,
+    'clipboard-copy': ClipboardCopy
   };
 
   const IconComponent = $derived(icons[name] ?? Circle);

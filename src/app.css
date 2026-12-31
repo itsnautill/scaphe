@@ -159,6 +159,12 @@
   --row-gap: 4px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
+  /* In-app menus, dropdowns and tooltips share this surface. */
+  --menu-border: #3a3e48;
+  --menu-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.26);
+  --radius-menu: 10px;
+  --radius-menu-item: 8px;
+
   color-scheme: dark;
   font-family: var(--font);
   font-size: 14px;
@@ -854,9 +860,10 @@ input[type="radio"] {
   min-width: 208px;
   max-width: 300px;
   padding: 6px;
-  background: var(--raised);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--radius-menu);
+  box-shadow: var(--menu-shadow);
   animation: pop-in 110ms var(--ease) both;
   transform-origin: top left;
 }
@@ -865,18 +872,29 @@ input[type="radio"] {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-menu-item);
   font-size: 14px;
   text-align: left;
   color: var(--text);
 }
 .menu-item:hover:not(:disabled),
 .menu-item:focus-visible {
-  background: var(--accent-subtle);
-  color: var(--accent);
+  background: var(--raised);
+  color: var(--text);
   outline: none;
+}
+.menu-item.selected,
+.menu-item[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+.menu-item.selected:hover,
+.menu-item[aria-selected="true"]:hover {
+  background: var(--accent-hover);
+  color: var(--accent-foreground);
 }
 .menu-item.danger {
   color: var(--danger-text);

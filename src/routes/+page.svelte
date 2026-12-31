@@ -10,6 +10,7 @@
   import Toasts from '$lib/components/Toasts.svelte';
   import PrintSheet from '$lib/components/PrintSheet.svelte';
   import Icon from '$lib/components/Icon.svelte';
+  import TextContextMenu from '$lib/components/TextContextMenu.svelte';
 
   type ViewLoader = () => Promise<{ default: Component<any> }>;
   type SecondaryView = Exclude<ViewName, 'week'>;
@@ -304,6 +305,7 @@
 
 <Toasts />
 <PrintSheet />
+<TextContextMenu />
 
 <style>
   .content.focus-content {
