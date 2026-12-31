@@ -282,22 +282,8 @@
       </button>
       {#if moreOpen}
         <div class="menu more-menu" role="menu">
-          <div class="menu-label">{tr('View')}</div>
-          {#if isWeekLike}
-            <button class="menu-item check-item" role="menuitemcheckbox" aria-checked={app.data.settings.showWeekends} onclick={() => { app.updateSettings({ showWeekends: !app.data.settings.showWeekends }); app.selection = null; app.activeCell = null; }}>
-              <span class="mi-check">{#if app.data.settings.showWeekends}<Icon name="check" size={18} />{/if}</span>
-              <span>{tr('Show weekends')}</span>
-            </button>
-            <button class="menu-item check-item" role="menuitemcheckbox" aria-checked={app.data.settings.hideEmptyPeriods} onclick={() => { app.updateSettings({ hideEmptyPeriods: !app.data.settings.hideEmptyPeriods }); app.selection = null; app.activeCell = null; }}>
-              <span class="mi-check">{#if app.data.settings.hideEmptyPeriods}<Icon name="check" size={18} />{/if}</span>
-              <span>{tr('Hide empty periods')}</span>
-            </button>
-          {/if}
           {#if !isMonth}
-            <button class="menu-item check-item" role="menuitemcheckbox" aria-checked={app.data.settings.density === 'compact'} onclick={() => app.updateSettings({ density: app.data.settings.density === 'compact' ? 'comfortable' : 'compact' })}>
-              <span class="mi-check">{#if app.data.settings.density === 'compact'}<Icon name="check" size={18} />{/if}</span>
-              <span>{tr('Compact rows')}</span>
-            </button>
+            <div class="menu-label">{tr('View')}</div>
             <div class="menu-zoom" role="group" aria-label={tr('Zoom')}>
               <span>{tr('Zoom')}</span>
               <div class="zoom-controls">
@@ -666,26 +652,6 @@
     max-height: calc(100vh - 90px);
     overflow-y: auto;
     z-index: 70;
-  }
-  .check-item .mi-check {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    flex: 0 0 16px;
-    color: var(--text);
-  }
-  .menu-item[aria-checked="false"] .mi-check::before {
-    content: '';
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    border: 1px solid var(--line-strong);
-  }
-  .menu-item[aria-checked="true"] .mi-check {
-    border-radius: 4px;
-    background: var(--raised);
   }
   .menu-zoom {
     display: flex;

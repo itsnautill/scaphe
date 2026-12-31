@@ -160,7 +160,6 @@
         <button class="start-btn" onclick={toggleMain} aria-label={mainLabel}>
           <Icon name="play" size={20} /> {mainLabel}
         </button>
-        <button class="edit-lines" onclick={() => app.openModal('motivation')} title={tr('Add, edit or turn off motivational lines')}>{tr('Edit messages')}</button>
 
         {#if classSoon && nextClass}
           <div class="class-soon" role="status">
@@ -496,17 +495,6 @@
   }
   .start-btn:hover {
     background: var(--primary-hover);
-  }
-  .edit-lines {
-    min-height: 44px;
-    padding: 0 10px;
-    border-radius: 8px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .edit-lines:hover {
-    color: var(--text);
-    background: var(--raised);
   }
   .class-soon {
     display: flex;

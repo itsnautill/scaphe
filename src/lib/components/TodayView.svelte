@@ -250,11 +250,6 @@
           <div class="menu today-pop reminders-pop" role="dialog" aria-label={tr('Reminders')}>
             <div class="pop-title">{tr('Reminders')}</div>
             <label class="pop-check"><input type="checkbox" checked={app.data.settings.remindersEnabled} onchange={(e) => app.updateSettings({ remindersEnabled: e.currentTarget.checked })} /> {tr('Show class reminders')}</label>
-            <label class="pop-row"><span>{tr('Remind before class')}</span>
-              <select class="select sm pop-select" value={app.data.settings.reminderLeadMinutes} onchange={(e) => app.updateSettings({ reminderLeadMinutes: Math.max(0, Math.round(Number(e.currentTarget.value) || 0)) })}>
-                <option value={0}>{tr('At start')}</option>{#each [5, 10, 15, 20, 30, 45, 60] as m (m)}<option value={m}>{tr('{n} min', { n: m })}</option>{/each}
-              </select>
-            </label>
             <button class="btn sm block" onclick={() => { if (app.data.mutedDate === todayISO()) app.unmuteReminders(); else app.muteRemindersToday(); }}>
               {app.data.mutedDate === todayISO() ? tr('Turn reminders back on today') : tr('Mute reminders for today')}
             </button>
@@ -504,18 +499,6 @@
     font-size: 14px;
     color: var(--text);
     cursor: pointer;
-  }
-  .pop-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 44px;
-    font-size: 14px;
-  }
-  .pop-select {
-    width: 112px;
-    flex: 0 0 112px;
   }
   .pop-quiet {
     display: grid;
